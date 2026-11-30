@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" role="img" aria-labelledby="wreath-title">
+  <title id="wreath-title">Corona de Adviento</title>
+  <defs>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D27A"/>
+      <stop offset="1" stop-color="#C9913F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Corona verde -->
+  <g transform="translate(110 112)">
+    <circle r="68" fill="none" stroke="#17322C" stroke-width="18"/>
+    <g fill="#2F6B4F">
+      <ellipse cx="0" cy="-70" rx="10" ry="22"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(30)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(150)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(210)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(270)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(300)"/>
+      <ellipse cx="0" cy="-70" rx="10" ry="22" transform="rotate(330)"/>
+    </g>
+    <g fill="#C9913F">
+      <circle cx="-38" cy="-58" r="4"/>
+      <circle cx="42" cy="-54" r="4"/>
+      <circle cx="-55" cy="26" r="4"/>
+      <circle cx="57" cy="23" r="4"/>
+      <circle cx="0" cy="68" r="4"/>
+    </g>
+  </g>
+
+  <!-- Velas sobre la corona -->
+  <g>
+    <rect x="53" y="78" width="15" height="40" rx="4" fill="#5B3A6E"/>
+    <rect x="53" y="78" width="15" height="7" rx="3" fill="#4A2F5B"/>
+    <path d="M60.5 78c-7-7-4-15 1-19 5 5 7 12-1 19z" fill="url(#flame)"/>
+
+    <rect x="85" y="63" width="15" height="40" rx="4" fill="#5B3A6E"/>
+    <rect x="85" y="63" width="15" height="7" rx="3" fill="#4A2F5B"/>
+    <path d="M92.5 63c-7-7-4-15 1-19 5 5 7 12-1 19z" fill="url(#flame)"/>
+
+    <rect x="117" y="63" width="15" height="40" rx="4" fill="#5B3A6E"/>
+    <rect x="117" y="63" width="15" height="7" rx="3" fill="#4A2F5B"/>
+    <path d="M124.5 63c-7-7-4-15 1-19 5 5 7 12-1 19z" fill="url(#flame)"/>
+
+    <rect x="149" y="78" width="15" height="40" rx="4" fill="#C98A9B"/>
+    <rect x="149" y="78" width="15" height="7" rx="3" fill="#B67585"/>
+    <path d="M156.5 78c-7-7-4-15 1-19 5 5 7 12-1 19z" fill="url(#flame)"/>
+  </g>
+
+  <!-- Estrella -->
+  <path d="m110 16 5.2 10.7 11.8 1.7-8.5 8.3 2 11.8-10.5-5.6-10.5 5.6 2-11.8-8.5-8.3 11.8-1.7z" fill="#C9913F"/>
+  <path d="m110 31 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z" fill="#F6D27A"/>
+</svg>

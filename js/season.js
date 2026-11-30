@@ -12,6 +12,7 @@ const SEASONS = {
     title: 'Preparando el camino',
     text: 'Un tiempo para esperar, orar y preparar el corazón en familia.',
     icon: 'star',
+    image: 'assets/img/adviento-corona.svg',
   },
   christmas: {
     label: 'Navidad',
@@ -68,7 +69,11 @@ export function seasonBanner(date = new Date()) {
   return `
     <section class="season-strip" data-season="${season.id}" aria-label="${season.label}">
       <div class="wrap season-inner">
-        <span class="season-glyph">${icon(season.icon, 24)}</span>
+        ${
+          season.image
+            ? `<img class="season-art" src="${season.image}" alt="Corona de Adviento" loading="eager">`
+            : `<span class="season-glyph">${icon(season.icon, 24)}</span>`
+        }
         <div class="season-copy">
           <p class="season-label">${season.label}</p>
           <p><b>${season.title}.</b> ${season.text}</p>

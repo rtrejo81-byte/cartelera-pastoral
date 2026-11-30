@@ -1726,3 +1726,24 @@ body[data-season="candelaria"] .site-header::after {
 @media print {
   .season-strip { display: none !important; }
 }
+
+/* Corona e ilustración de temporada */
+.season-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .45;
+  background-image: radial-gradient(circle, rgba(201, 145, 63, .3) 1px, transparent 1.5px);
+  background-size: 27px 27px;
+}
+.season-inner { position: relative; z-index: 1; }
+.season-art {
+  width: 74px;
+  height: 74px;
+  flex: none;
+  object-fit: contain;
+}
+@media (max-width: 640px) {
+  .season-art { width: 56px; height: 56px; }
+}
