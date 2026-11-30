@@ -3,7 +3,7 @@
    siga funcionando sin conexión. Los datos de Supabase no se
    cachean: siempre se piden a la nube. */
 
-const VERSION = 'pf-cartelera-v5';
+const VERSION = 'pf-cartelera-v6';
 const CACHE = `pf-cache-${VERSION}`;
 const INDEX = new URL('./index.html', self.location).href;
 
@@ -33,6 +33,7 @@ const CORE = [
   './js/icons.js',
   './js/recurrence.js',
   './js/vendor/qrcode.js',
+  './js/season.js',
 ];
 
 self.addEventListener('install', (event) => {

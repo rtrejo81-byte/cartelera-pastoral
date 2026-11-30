@@ -25,6 +25,7 @@ Está hecho con **HTML, CSS y JavaScript puro**, sin compiladores ni dependencia
 - **Corazones en fotos**: cada foto de un álbum puede recibir un “Me gusta” con contador; se guarda por dispositivo.
   - Para que los corazones se compartan en la nube, ejecuta una vez `supabase/add-photo-likes.sql`.
 - **Manual para coordinadores**: guía visual en PDF para publicar, aprobar y compartir: [`docs/Manual-Coordinadores-Pastoral-Familiar.pdf`](docs/Manual-Coordinadores-Pastoral-Familiar.pdf).
+- **Detalles de temporada**: Adviento, Navidad, Reyes Magos y Candelaria cambian solos en la portada, con un acento discreto en el encabezado.
 - **Compartir QR**: código generado con la dirección actual, para imprimir o enviar por WhatsApp.
 - **Cumpleaños y aniversarios** agrupados por mes.
 - **Recursos** (documentos, enlaces, formularios, videos) por categoría.

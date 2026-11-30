@@ -8,6 +8,7 @@ import { MONTHS } from '../config.js';
 import { site, emptyState } from '../ui.js';
 import { esc, fmtTime, relativeLabel, truncate } from '../utils.js';
 import { activityCard, noticeCard, birthdayCard } from '../cards.js';
+import { seasonBanner } from '../season.js';
 
 export default function homeView(root) {
   const s = site();
@@ -43,6 +44,8 @@ export default function homeView(root) {
       </div>`;
 
   root.innerHTML = `
+    ${seasonBanner()}
+
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">

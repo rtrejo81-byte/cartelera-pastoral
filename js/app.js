@@ -7,6 +7,7 @@ import { currentRoute, normalizePath } from './router.js';
 import { renderHeader, renderFooter, toast, site, closeModal, openModal } from './ui.js';
 import { icon } from './icons.js';
 import { qs, debounce, esc, parseLocal, fmtDateShort } from './utils.js';
+import { currentSeason } from './season.js';
 import { openActivity, openNotice, openAlbum, openImageLightbox } from './cards.js';
 
 import homeView from './views/home.js';
@@ -642,6 +643,9 @@ async function start() {
 
   const app = qs('#app');
   const bootScreen = qs('#boot');
+
+  const season = currentSeason();
+  document.body.dataset.season = season ? season.id : '';
   if (bootScreen) bootScreen.remove();
   if (app) app.hidden = false;
 

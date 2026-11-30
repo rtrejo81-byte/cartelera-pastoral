@@ -1628,3 +1628,101 @@
   .lightbox-like { order: 2; }
   .lightbox-foot [data-lb-next] { order: 3; }
 }
+
+/* ---------------- Temporada litúrgica ---------------- */
+.season-strip {
+  --season: #5B3A6E;
+  --season-soft: #F3ECF6;
+  --season-line: #DCCBE4;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--season-line);
+  background: linear-gradient(90deg, var(--season-soft), var(--cream));
+}
+.season-strip[data-season="christmas"] {
+  --season: #9E4B29;
+  --season-soft: #FBEDE2;
+  --season-line: #EACFBB;
+}
+.season-strip[data-season="epiphany"] {
+  --season: #A9762C;
+  --season-soft: #FAF0D8;
+  --season-line: #E8D3A8;
+}
+.season-strip[data-season="candelaria"] {
+  --season: #4E6A8A;
+  --season-soft: #EDF2F8;
+  --season-line: #CFDCEA;
+}
+.season-inner {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .62rem 0;
+}
+.season-glyph {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--season-line);
+  background: #fff;
+  color: var(--season);
+}
+.season-copy { flex: 1 1 220px; min-width: 0; }
+.season-label {
+  margin: 0 0 .12rem;
+  color: var(--season);
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.season-copy p:last-child {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.season-copy b { color: var(--ink); }
+.season-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  flex: none;
+  color: var(--season);
+  font-size: .78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.season-link:hover { color: var(--ink); }
+body[data-season] .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: linear-gradient(90deg, #5B3A6E, #C9913F, #5B3A6E);
+  pointer-events: none;
+}
+body[data-season="christmas"] .site-header::after {
+  background: linear-gradient(90deg, #9E4B29, #C9913F, #1F4D42);
+}
+body[data-season="epiphany"] .site-header::after {
+  background: linear-gradient(90deg, #A9762C, #E3C071, #A9762C);
+}
+body[data-season="candelaria"] .site-header::after {
+  background: linear-gradient(90deg, #4E6A8A, #C9913F, #4E6A8A);
+}
+@media (max-width: 640px) {
+  .season-inner { flex-wrap: wrap; gap: .55rem; }
+  .season-link { margin-left: 3.2rem; }
+}
+@media print {
+  .season-strip { display: none !important; }
+}
