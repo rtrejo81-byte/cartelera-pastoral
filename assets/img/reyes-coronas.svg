@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="reyes-title">
+  <title id="reyes-title">Coronas de los Reyes Magos</title>
+  <defs>
+    <linearGradient id="reyes-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D27A"/>
+      <stop offset="1" stop-color="#C9913F"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="100" cy="100" r="80" fill="#F9EED6" opacity=".55"/>
+  <path d="m100 16 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#C9913F"/>
+
+  <g fill="url(#reyes-gold)" stroke="#A9762C" stroke-width="3" stroke-linejoin="round">
+    <path d="M28 120 36 84l16 14 12-24 12 24 16-14 8 36z"/>
+    <path d="M72 130 80 94l16 14 12-24 12 24 16-14 8 36z"/>
+    <path d="M116 120 124 84l16 14 12-24 12 24 16-14 8 36z"/>
+  </g>
+
+  <g stroke="#A9762C" stroke-width="4" stroke-linecap="round">
+    <path d="M28 128h72M72 138h72M116 128h72"/>
+  </g>
+  <g>
+    <circle cx="56" cy="104" r="4" fill="#5B3A6E"/>
+    <circle cx="100" cy="114" r="4" fill="#C98A9B"/>
+    <circle cx="144" cy="104" r="4" fill="#2F6B4F"/>
+    <circle cx="84" cy="104" r="3" fill="#2F6B4F"/>
+    <circle cx="128" cy="104" r="3" fill="#5B3A6E"/>
+    <circle cx="172" cy="104" r="3" fill="#C98A9B"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="candelaria-title">
+  <title id="candelaria-title">Vela de la Candelaria</title>
+  <defs>
+    <radialGradient id="candelaria-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F6D27A" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#F6D27A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="candelaria-flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF2BE"/>
+      <stop offset="1" stop-color="#C9913F"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="100" cy="104" r="82" fill="url(#candelaria-glow)"/>
+  <circle cx="100" cy="92" r="58" fill="none" stroke="#4E6A8A" stroke-width="2" opacity=".35"/>
+  <path d="M100 28c-16 18-10 38 0 48 10-10 16-30 0-48z" fill="url(#candelaria-flame)"/>
+  <path d="M100 45c-6 9-4 18 0 23 4-5 6-14 0-23z" fill="#FFF8DC"/>
+  <rect x="76" y="82" width="48" height="82" rx="8" fill="#FBF7F0" stroke="#D8CCBA" stroke-width="3"/>
+  <path d="M76 92c9 7 14-4 24 3 10 7 15-4 24 2v10H76z" fill="#F2E9DB"/>
+  <rect x="88" y="70" width="24" height="12" rx="4" fill="#4E6A8A"/>
+  <path d="M54 164h92" stroke="#4E6A8A" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#C9913F">
+    <circle cx="48" cy="72" r="3"/>
+    <circle cx="154" cy="86" r="3"/>
+    <circle cx="146" cy="146" r="2.5"/>
+  </g>
+</svg>

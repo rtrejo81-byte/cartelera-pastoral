@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="star-title">
+  <title id="star-title">Estrella de Navidad</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F6D27A" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F6D27A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6D27A"/>
+      <stop offset="1" stop-color="#C9913F"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="100" cy="100" r="82" fill="url(#glow)"/>
+  <g stroke="#C9913F" stroke-width="3" stroke-linecap="round" opacity=".7">
+    <path d="M100 8v22M100 170v22M8 100h22M170 100h22"/>
+    <path d="m35 35 16 16M149 149l16 16M165 35l-16 16M51 149l-16 16"/>
+  </g>
+  <path d="m100 24 19 55 58 1-47 34 18 56-48-34-48 34 18-56-47-34 58-1z" fill="url(#gold)" stroke="#A9762C" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m100 54 10 30 31 .5-25 18 10 30-26-18-26 18 10-30-25-18 31-.5z" fill="#FBEBC2"/>
+  <g fill="#F6D27A">
+    <circle cx="34" cy="78" r="3"/>
+    <circle cx="164" cy="66" r="3"/>
+    <circle cx="154" cy="138" r="2.5"/>
+    <circle cx="44" cy="142" r="2.5"/>
+  </g>
+</svg>

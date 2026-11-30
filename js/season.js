@@ -13,24 +13,31 @@ const SEASONS = {
     text: 'Un tiempo para esperar, orar y preparar el corazón en familia.',
     icon: 'star',
     image: 'assets/img/adviento-corona.svg',
+    alt: 'Corona de Adviento',
   },
   christmas: {
     label: 'Navidad',
     title: 'Dios con nosotros',
     text: 'Que la luz de Belén llene de paz nuestros hogares y nuestras reuniones.',
     icon: 'star',
+    image: 'assets/img/navidad-estrella.svg',
+    alt: 'Estrella de Navidad',
   },
   epiphany: {
     label: 'Reyes Magos',
     title: 'Sigamos la luz',
     text: 'Como los magos, caminemos juntos hacia el Señor y compartamos lo que tenemos.',
     icon: 'crown',
+    image: 'assets/img/reyes-coronas.svg',
+    alt: 'Coronas de los Reyes Magos',
   },
   candelaria: {
     label: 'Candelaria',
     title: 'La luz de la familia',
     text: 'Presentamos al Niño y renovamos la confianza en Dios, junto a María y José.',
     icon: 'candle',
+    image: 'assets/img/candelaria-vela.svg',
+    alt: 'Vela de la Candelaria',
   },
 };
 
@@ -71,7 +78,7 @@ export function seasonBanner(date = new Date()) {
       <div class="wrap season-inner">
         ${
           season.image
-            ? `<img class="season-art" src="${season.image}" alt="Corona de Adviento" loading="eager">`
+            ? `<img class="season-art" src="${season.image}" alt="${season.alt || season.label}" loading="eager">`
             : `<span class="season-glyph">${icon(season.icon, 24)}</span>`
         }
         <div class="season-copy">
