@@ -63,7 +63,9 @@ export default function homeView(root) {
           </div>
         </div>
         <div class="hero-art" aria-label="Próxima actividad">
-          <div class="arch" aria-hidden="true"></div>
+          <div class="arch" aria-hidden="true">
+            <img class="arch-nativity" src="assets/img/nacimiento-belen.svg" alt="" loading="eager">
+          </div>
           <span class="float-tag">${icon('heart', 13)} Pastoral Familiar</span>
           ${nextCard}
         </div>

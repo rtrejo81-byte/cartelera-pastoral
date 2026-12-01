@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 346 300" role="img" aria-label="Nacimiento de Jesús: María, José y el Niño en el pesebre, con la mula y el buey, bajo la estrella de Belén"><style>
+    .gl { animation: nat-glow 5.5s ease-in-out infinite; transform-origin: center; }
+    .tw, .tw2 { animation: nat-twinkle 3.8s ease-in-out infinite; }
+    .tw2 { animation-delay: 1.2s; animation-duration: 4.6s; }
+    @keyframes nat-glow { 0%,100% { opacity: .22; } 50% { opacity: .4; } }
+    @keyframes nat-twinkle { 0%,100% { opacity: .35; } 50% { opacity: .95; } }
+    @media (prefers-reduced-motion: reduce) { .gl, .tw, .tw2 { animation: none !important; } }
+  </style>
+<g fill="#E3C47E"><circle class="tw" cx="26" cy="34" r="1.6"></circle><circle class="tw2" cx="66" cy="84" r="1.2"></circle><circle class="tw" cx="304" cy="58" r="1.6"></circle><circle class="tw2" cx="326" cy="118" r="1.2"></circle><circle class="tw" cx="252" cy="22" r="1.2"></circle><circle class="tw2" cx="104" cy="26" r="1.4"></circle><circle class="tw" cx="46" cy="140" r="1.2"></circle><circle class="tw2" cx="290" cy="150" r="1.4"></circle></g>
+<path d="M173 66L112 214H234Z" fill="#F2D88F" opacity=".13"></path>
+<circle class="gl" cx="173" cy="46" r="42" fill="#E3C47E" opacity=".28"></circle>
+<path d="M173 6l6 33 32 7-32 7-6 33-6-33-32-7 32-7z" fill="#F2D88F"></path>
+<path d="M144 17l22 22M202 17l-22 22M144 75l22-22M202 75l-22-22" stroke="#F2D88F" stroke-width="2" stroke-linecap="round" opacity=".7"></path>
+<path d="M0 300V196Q70 158 140 186T346 170V300z" fill="#0F3328"></path>
+<path d="M0 300V246Q110 226 200 244T346 236V300z" fill="#10382C"></path>
+<path d="M296 236l16-52 16 52zM302 214l10-34 10 34z" fill="#0B2B21"></path>
+<rect x="98" y="158" width="7" height="96" fill="#4A3322"></rect><rect x="241" y="158" width="7" height="96" fill="#4A3322"></rect>
+<rect x="105" y="158" width="136" height="96" fill="#1B3A2D"></rect>
+<ellipse class="gl" cx="173" cy="228" rx="62" ry="34" fill="#F2D88F" opacity=".3"></ellipse>
+<path d="M78 162L173 108l95 54z" fill="#5A3E28"></path>
+<path d="M78 162L173 108l95 54" fill="none" stroke="#C49A50" stroke-width="4" stroke-linecap="round"></path>
+<path d="M92 156l81-45M104 160l69-39M122 160l51-28" stroke="#3A2A1B" stroke-width="2" opacity=".6"></path>
+<ellipse cx="120" cy="244" rx="17" ry="10" fill="#5B4636"></ellipse><circle cx="105" cy="238" r="7" fill="#6B5444"></circle><path d="M101 233l-4-7M109 233l3-7" stroke="#6B5444" stroke-width="3" stroke-linecap="round"></path>
+<ellipse cx="228" cy="244" rx="17" ry="10" fill="#7A7468"></ellipse><circle cx="243" cy="238" r="6.5" fill="#8A8478"></circle><path d="M240 233l-2-9M247 233l3-8" stroke="#8A8478" stroke-width="3" stroke-linecap="round"></path>
+<path d="M154 232h38l-5 16h-28z" fill="#8A5A32"></path>
+<ellipse cx="173" cy="232" rx="21" ry="5" fill="#E3C47E"></ellipse>
+<ellipse cx="173" cy="230" rx="10" ry="4.5" fill="#F8F2E7"></ellipse>
+<circle cx="173" cy="225" r="5" fill="#F1DCC0"></circle>
+<circle cx="173" cy="225" r="10" fill="none" stroke="#F2D88F" stroke-width="1.5" opacity=".9"></circle>
+<path d="M126 258Q126 220 146 212Q160 216 160 258Z" fill="#3F6BA8"></path>
+<circle cx="146" cy="204" r="8" fill="#E7C9A5"></circle>
+<path d="M136 206Q146 188 157 206Q158 220 162 230Q146 220 130 230Q136 216 136 206Z" fill="#F8F2E7"></path>
+<path d="M206 258L210 214Q220 204 230 214L234 258Z" fill="#8A5A32"></path>
+<circle cx="220" cy="203" r="8" fill="#E0BF9A"></circle>
+<path d="M211 201Q220 190 229 201Q226 196 220 196Q214 196 211 201Z" fill="#5E3D22"></path>
+<path d="M212 206Q220 218 228 206" fill="#5E3D22" opacity=".8"></path>
+<path d="M240 176V256" stroke="#C49A50" stroke-width="3" stroke-linecap="round"></path>
+<circle cx="44" cy="236" r="4.5" fill="#E0BF9A"></circle><path d="M36 252Q38 240 44 240Q50 240 52 252Z" fill="#6B4A2E"></path><path d="M56 232V254" stroke="#C49A50" stroke-width="2"></path>
+<ellipse cx="72" cy="250" rx="7" ry="4.5" fill="#F8F2E7"></ellipse><ellipse cx="90" cy="254" rx="6" ry="4" fill="#F8F2E7" opacity=".9"></ellipse>
+</svg>

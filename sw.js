@@ -3,7 +3,7 @@
    siga funcionando sin conexión. Los datos de Supabase no se
    cachean: siempre se piden a la nube. */
 
-const VERSION = 'pf-cartelera-v9';
+const VERSION = 'pf-cartelera-v10';
 const CACHE = `pf-cache-${VERSION}`;
 const INDEX = new URL('./index.html', self.location).href;
 
@@ -26,6 +26,7 @@ const CORE = [
   './assets/img/navidad-estrella.svg',
   './assets/img/navidad-hero-luz.svg',
   './assets/img/navidad-estrella-pequena.svg',
+  './assets/img/nacimiento-belen.svg',
   './assets/img/reyes-coronas.svg',
   './assets/img/candelaria-vela.svg',
   './js/app.js',
