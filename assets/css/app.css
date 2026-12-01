@@ -1777,3 +1777,34 @@ body[data-season="christmas"] .hero-grid {
     animation: none !important;
   }
 }
+
+/* Etapa 1: estrella y borde cálido en el próximo encuentro */
+body[data-season="advent"] .hero-art .next-card,
+body[data-season="christmas"] .hero-art .next-card {
+  border: 2px solid #C9913F;
+  box-shadow:
+    0 20px 45px -28px rgba(201, 145, 63, .62),
+    var(--shadow-lg);
+}
+body[data-season="advent"] .hero-art .next-card::after,
+body[data-season="christmas"] .hero-art .next-card::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  background: url("../img/navidad-estrella-pequena.svg") center / contain no-repeat;
+  animation: pf-season-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes pf-season-twinkle {
+  0%, 100% { opacity: .45; transform: scale(.92) rotate(-4deg); }
+  50% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-season="advent"] .hero-art .next-card::after,
+  body[data-season="christmas"] .hero-art .next-card::after {
+    animation: none !important;
+  }
+}
