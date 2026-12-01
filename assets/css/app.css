@@ -1747,3 +1747,33 @@ body[data-season="candelaria"] .site-header::after {
 @media (max-width: 640px) {
   .season-art { width: 56px; height: 56px; }
 }
+
+/* ---------------- Etapa 1: luz de Navidad en el hero ---------------- */
+body[data-season="advent"] .hero::after,
+body[data-season="christmas"] .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../img/navidad-hero-luz.svg") center / 100% 100% no-repeat;
+  opacity: .82;
+  animation: pf-season-breathe 7s ease-in-out infinite;
+}
+body[data-season="advent"] .hero-grid,
+body[data-season="christmas"] .hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes pf-season-breathe {
+  0%, 100% { opacity: .72; transform: scale(1); }
+  50% { opacity: .95; transform: scale(1.015); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-season="advent"] .hero::after,
+  body[data-season="christmas"] .hero::after {
+    animation: none !important;
+  }
+}
