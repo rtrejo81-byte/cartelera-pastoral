@@ -8,7 +8,7 @@ import { MONTHS } from '../config.js';
 import { site, emptyState } from '../ui.js';
 import { esc, fmtTime, relativeLabel, truncate } from '../utils.js';
 import { activityCard, noticeCard, birthdayCard } from '../cards.js';
-import { seasonBanner } from '../season.js';
+import { seasonBanner, startAdventCountdown } from '../season.js';
 
 export default function homeView(root) {
   const s = site();
@@ -183,6 +183,8 @@ export default function homeView(root) {
       </div>
     </section>
   `;
+
+  startAdventCountdown();
 }
 
 function quickLink(path, iconName, label, hint) {

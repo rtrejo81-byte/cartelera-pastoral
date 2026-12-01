@@ -1883,3 +1883,22 @@ body[data-season="christmas"] .hero-art .next-card {
     height: 300px;
   }
 }
+
+/* Etapa 2: contador compacto dentro de la franja de Adviento */
+.season-countdown {
+  display: inline-flex;
+  align-items: center;
+  margin-top: .4rem;
+  padding: .3rem .55rem;
+  border: 1px solid var(--season-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  color: var(--season);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .season-countdown { font-size: .66rem; }
+}
