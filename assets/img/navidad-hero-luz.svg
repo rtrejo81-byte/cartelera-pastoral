@@ -14,14 +14,6 @@
   <circle cx="278" cy="210" r="235" fill="url(#hero-glow)"/>
   <circle cx="278" cy="210" r="105" fill="url(#hero-core)"/>
 
-  <g transform="translate(278 210)" opacity=".82">
-    <path d="M0-52 9-14 47-5 9 4 0 42-9 4-47-5-9-14Z" fill="#F6DE9C"/>
-    <path d="M0-72 3-30 0 0-3-30Z" fill="#F6DE9C" opacity=".8"/>
-    <path d="M-72 0-30 3 0 0-30-3Z" fill="#F6DE9C" opacity=".8"/>
-    <path d="M72 0 30-3 0 0 30 3Z" fill="#F6DE9C" opacity=".8"/>
-    <path d="M0 72 3 30 0 0-3 30Z" fill="#F6DE9C" opacity=".8"/>
-  </g>
-
   <g fill="#E9C97E">
     <circle cx="430" cy="120" r="2" opacity=".7"/>
     <circle cx="505" cy="185" r="1.6" opacity=".55"/>
