@@ -84,8 +84,49 @@ export function seasonBanner(date = new Date()) {
         <div class="season-copy">
           <p class="season-label">${season.label}</p>
           <p><b>${season.title}.</b> ${season.text}</p>
+          ${season.id === 'advent' ? '<span class="season-countdown" data-adviento-countdown>Preparando la Navidad</span>' : ''}
         </div>
         <a class="season-link" href="#/calendario">Ver actividades ${icon('arrow-right', 14)}</a>
       </div>
     </section>`;
+}
+
+/** Texto de la cuenta regresiva hasta el 25 de diciembre, 00:00 de El Salvador. */
+export function adventCountdownText(date = new Date()) {
+  const target = new Date(`${date.getFullYear()}-12-25T00:00:00-06:00`);
+  const diff = target.getTime() - date.getTime();
+  if (diff <= 0) return 'Hoy celebramos Navidad';
+
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+
+  if (days > 0) return `Faltan ${days} ${days === 1 ? 'día' : 'días'} y ${hours} h`;
+  if (hours > 0) return `Faltan ${hours} h y ${minutes} min`;
+  return `Faltan ${minutes} min`;
+}
+
+let adventCountdownTimer = null;
+
+/** Actualiza la cuenta regresiva si existe en la portada. */
+export function startAdventCountdown() {
+  if (adventCountdownTimer) {
+    clearInterval(adventCountdownTimer);
+    adventCountdownTimer = null;
+  }
+
+  const element = document.querySelector('[data-adviento-countdown]');
+  if (!element) return;
+
+  const update = () => {
+    if (!element.isConnected) {
+      clearInterval(adventCountdownTimer);
+      adventCountdownTimer = null;
+      return;
+    }
+    element.textContent = adventCountdownText();
+  };
+
+  update();
+  adventCountdownTimer = setInterval(update, 60 * 1000);
 }

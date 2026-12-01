@@ -1827,3 +1827,78 @@ body[data-season="christmas"] .hero-art .next-card::after {
     animation: none !important;
   }
 }
+
+/* Etapa 2: Nacimiento dentro del arco existente */
+.arch-nativity {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  opacity: .84;
+  pointer-events: none;
+}
+body[data-season="advent"] .arch-nativity,
+body[data-season="christmas"] .arch-nativity {
+  display: block;
+}
+body[data-season="advent"] .arch::before,
+body[data-season="christmas"] .arch::before {
+  z-index: 2;
+  pointer-events: none;
+}
+body[data-season="advent"] .arch::after,
+body[data-season="christmas"] .arch::after {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Etapa 2: el Nacimiento protagonista dentro del hero existente */
+body[data-season="advent"] .hero-art,
+body[data-season="christmas"] .hero-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+body[data-season="advent"] .hero-art .arch,
+body[data-season="christmas"] .hero-art .arch {
+  position: relative;
+  inset: auto;
+  width: min(100%, 400px);
+  height: 380px;
+  margin: 0;
+}
+body[data-season="advent"] .hero-art .next-card,
+body[data-season="christmas"] .hero-art .next-card {
+  margin-top: -1.4rem;
+}
+@media (max-width: 940px) {
+  body[data-season="advent"] .hero-art .arch,
+  body[data-season="christmas"] .hero-art .arch {
+    width: min(78%, 300px);
+    height: 300px;
+  }
+}
+
+/* Etapa 2: contador compacto dentro de la franja de Adviento */
+.season-countdown {
+  display: inline-flex;
+  align-items: center;
+  margin-top: .4rem;
+  padding: .3rem .55rem;
+  border: 1px solid var(--season-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  color: var(--season);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .season-countdown { font-size: .66rem; }
+}
