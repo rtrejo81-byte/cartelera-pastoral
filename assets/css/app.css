@@ -1747,3 +1747,83 @@ body[data-season="candelaria"] .site-header::after {
 @media (max-width: 640px) {
   .season-art { width: 56px; height: 56px; }
 }
+
+/* ---------------- Etapa 1: luz de Navidad en el hero ---------------- */
+body[data-season="advent"] .hero::after,
+body[data-season="christmas"] .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../img/navidad-hero-luz.svg") center / 100% 100% no-repeat;
+  opacity: .78;
+  animation: pf-season-breathe 7s ease-in-out infinite;
+}
+body[data-season="advent"] .hero-copy,
+body[data-season="christmas"] .hero-copy {
+  position: relative;
+}
+body[data-season="advent"] .hero-copy::before,
+body[data-season="christmas"] .hero-copy::before {
+  content: "";
+  position: absolute;
+  top: -2.6rem;
+  left: .2rem;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  background: url("../img/navidad-estrella-pequena.svg") center / contain no-repeat;
+  opacity: .72;
+  animation: pf-season-twinkle 3.6s ease-in-out infinite;
+}
+body[data-season="advent"] .hero-grid,
+body[data-season="christmas"] .hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes pf-season-breathe {
+  0%, 100% { opacity: .72; transform: scale(1); }
+  50% { opacity: .95; transform: scale(1.015); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-season="advent"] .hero::after,
+  body[data-season="christmas"] .hero::after,
+  body[data-season="advent"] .hero-copy::before,
+  body[data-season="christmas"] .hero-copy::before {
+    animation: none !important;
+  }
+}
+
+/* Etapa 1: estrella y borde cálido en el próximo encuentro */
+body[data-season="advent"] .hero-art .next-card,
+body[data-season="christmas"] .hero-art .next-card {
+  border: 2px solid #C9913F;
+  box-shadow:
+    0 20px 45px -28px rgba(201, 145, 63, .62),
+    var(--shadow-lg);
+}
+body[data-season="advent"] .hero-art .next-card::after,
+body[data-season="christmas"] .hero-art .next-card::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  background: url("../img/navidad-estrella-pequena.svg") center / contain no-repeat;
+  animation: pf-season-twinkle 3.6s ease-in-out infinite;
+}
+@keyframes pf-season-twinkle {
+  0%, 100% { opacity: .45; transform: scale(.92) rotate(-4deg); }
+  50% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-season="advent"] .hero-art .next-card::after,
+  body[data-season="christmas"] .hero-art .next-card::after {
+    animation: none !important;
+  }
+}
