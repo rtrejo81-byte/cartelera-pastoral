@@ -84,49 +84,84 @@ export function seasonBanner(date = new Date()) {
         <div class="season-copy">
           <p class="season-label">${season.label}</p>
           <p><b>${season.title}.</b> ${season.text}</p>
-          ${season.id === 'advent' ? '<span class="season-countdown" data-adviento-countdown>Preparando la Navidad</span>' : ''}
         </div>
         <a class="season-link" href="#/calendario">Ver actividades ${icon('arrow-right', 14)}</a>
       </div>
     </section>`;
 }
 
-/** Texto de la cuenta regresiva hasta el 25 de diciembre, 00:00 de El Salvador. */
-export function adventCountdownText(date = new Date()) {
+/** Tarjeta temporal “Camino a Belén”, solo durante Adviento. */
+export function caminoBelenCard(date = new Date()) {
+  if (currentSeason(date)?.id !== 'advent') return '';
+
+  return `
+    <section class="camino-belen" data-camino-belen aria-labelledby="camino-belen-title">
+      <div class="wrap">
+        <div class="camino-card">
+          <p class="camino-eyebrow">Camino a Belén</p>
+          <h2 id="camino-belen-title">Faltan para la Navidad</h2>
+          <div class="camino-count">
+            <div><b data-camino-dias>--</b><span>días</span></div>
+            <div><b data-camino-horas>--</b><span>horas</span></div>
+            <div><b data-camino-minutos>--</b><span>min</span></div>
+            <div><b data-camino-segundos>--</b><span>seg</span></div>
+          </div>
+        </div>
+      </div>
+    </section>`;
+}
+
+/** Partes de la cuenta regresiva hasta el 25 de diciembre, 00:00 de El Salvador. */
+export function adventCountdownParts(date = new Date()) {
   const target = new Date(`${date.getFullYear()}-12-25T00:00:00-06:00`);
-  const diff = target.getTime() - date.getTime();
-  if (diff <= 0) return 'Hoy celebramos Navidad';
-
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const minutes = Math.floor((diff % 3600000) / 60000);
-
-  if (days > 0) return `Faltan ${days} ${days === 1 ? 'día' : 'días'} y ${hours} h`;
-  if (hours > 0) return `Faltan ${hours} h y ${minutes} min`;
-  return `Faltan ${minutes} min`;
+  const diff = Math.max(0, target.getTime() - date.getTime());
+  return {
+    diff,
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff % 86400000) / 3600000),
+    minutes: Math.floor((diff % 3600000) / 60000),
+    seconds: Math.floor((diff % 60000) / 1000),
+  };
 }
 
 let adventCountdownTimer = null;
 
-/** Actualiza la cuenta regresiva si existe en la portada. */
+/** Actualiza la tarjeta “Camino a Belén” si está en la portada. */
 export function startAdventCountdown() {
   if (adventCountdownTimer) {
     clearInterval(adventCountdownTimer);
     adventCountdownTimer = null;
   }
 
-  const element = document.querySelector('[data-adviento-countdown]');
-  if (!element) return;
+  const card = document.querySelector('[data-camino-belen]');
+  if (!card) return;
+
+  const set = (selector, value) => {
+    const element = card.querySelector(selector);
+    if (element) element.textContent = value;
+  };
 
   const update = () => {
-    if (!element.isConnected) {
+    if (!card.isConnected) {
       clearInterval(adventCountdownTimer);
       adventCountdownTimer = null;
       return;
     }
-    element.textContent = adventCountdownText();
+
+    const parts = adventCountdownParts();
+    if (parts.diff <= 0) {
+      card.remove();
+      clearInterval(adventCountdownTimer);
+      adventCountdownTimer = null;
+      return;
+    }
+
+    set('[data-camino-dias]', String(parts.days).padStart(2, '0'));
+    set('[data-camino-horas]', String(parts.hours).padStart(2, '0'));
+    set('[data-camino-minutos]', String(parts.minutes).padStart(2, '0'));
+    set('[data-camino-segundos]', String(parts.seconds).padStart(2, '0'));
   };
 
   update();
-  adventCountdownTimer = setInterval(update, 60 * 1000);
+  adventCountdownTimer = setInterval(update, 1000);
 }

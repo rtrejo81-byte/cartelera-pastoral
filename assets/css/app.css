@@ -1884,21 +1884,69 @@ body[data-season="christmas"] .hero-art .next-card {
   }
 }
 
-/* Etapa 2: contador compacto dentro de la franja de Adviento */
-.season-countdown {
-  display: inline-flex;
-  align-items: center;
-  margin-top: .4rem;
-  padding: .3rem .55rem;
-  border: 1px solid var(--season-line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .7);
-  color: var(--season);
-  font-size: .7rem;
+/* Etapa 2: tarjeta temporal Camino a Belén */
+.camino-belen {
+  padding: 0 0 clamp(1.4rem, 3vw, 2.2rem);
+}
+.camino-card {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 1rem 1.2rem 1.15rem;
+  overflow: hidden;
+  border: 1px solid rgba(196, 154, 80, .55);
+  border-radius: 22px;
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(227, 196, 126, .12), transparent 60%),
+    linear-gradient(145deg, #174C3D, #12332C);
+  box-shadow: 0 22px 45px -30px rgba(18, 51, 44, .75);
+  color: #F8F2E7;
+  text-align: center;
+}
+.camino-eyebrow {
+  margin: 0 0 .25rem;
+  color: #E3C47E;
+  font-size: .62rem;
   font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.camino-card h2 {
+  margin: 0 0 .85rem;
+  color: #F8F2E7;
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  line-height: 1.1;
+}
+.camino-count {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+}
+.camino-count > div {
+  padding: .55rem .2rem .45rem;
+  border: 1px solid rgba(227, 196, 126, .24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+}
+.camino-count b {
+  display: block;
+  color: #F2D88F;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.camino-count span {
+  display: block;
+  margin-top: .22rem;
+  color: rgba(248, 242, 231, .7);
+  font-size: .62rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 @media (max-width: 640px) {
-  .season-countdown { font-size: .66rem; }
+  .camino-card { padding: .85rem .8rem 1rem; border-radius: 18px; }
+  .camino-count { gap: .3rem; }
+  .camino-count b { font-size: 1.3rem; }
 }
