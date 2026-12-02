@@ -7,7 +7,7 @@ import { store } from '../store.js';
 import { ADMIN_TABS, SECTIONS, SUPABASE, BIRTHDAY_KINDS, PRIORITIES } from '../config.js';
 import { openRecordForm } from './admin-forms.js';
 import {
-  toast, confirmDialog, statusBadge, categoryBadge, site, setBusy,
+  toast, confirmDialog, statusBadge, categoryBadge, site, setBusy, contactsEnabled,
 } from '../ui.js';
 import {
   esc, fmtDateShort, fmtTime, fmtMonthYear, fmtClockRange, pluralize, truncate, relativeLabel, parseLocal,
@@ -57,7 +57,9 @@ function renderLogin(root) {
                   <b>Estás en modo demostración.</b><br>
                   Puedes entrar con cualquier correo, teléfono o contraseña para conocer el panel. En este modo los datos viven solo en tu navegador.
                 </div>`
-              : `<div class="login-help">¿Olvidaste tu contraseña? <a href="#/contactos">Escribe a un administrador</a> y te asignará una temporal. Por seguridad, no se envía por correo.</div>`
+              : contactsEnabled()
+                ? `<div class="login-help">¿Olvidaste tu contraseña? <a href="#/contactos">Escribe a un administrador</a> y te asignará una temporal. Por seguridad, no se envía por correo.</div>`
+                : `<div class="login-help">¿Olvidaste tu contraseña? Pide a un administrador que te asigne una temporal. Por seguridad, no se envía por correo.</div>`
           }
           <p style="text-align:center;margin-top:1rem"><a class="text-sm" href="#/">← Volver a la cartelera</a></p>
         </div>

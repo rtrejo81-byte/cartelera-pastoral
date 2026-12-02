@@ -4,7 +4,7 @@
 
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { pageHead, emptyState } from '../ui.js';
+import { pageHead, emptyState, contactsEnabled } from '../ui.js';
 import {
   esc, fmtClock, fmtMonthYear, pluralize,
 } from '../utils.js';
@@ -41,7 +41,7 @@ export default function santisimoView(root, ctx) {
       subtitle:
         'Domingos del mes: una hora de acompañamiento a Jesús Sacramentado, asignada a cada comunidad de la Pastoral Familiar. Los horarios cambian mes a mes.',
       actions: `<a class="btn btn-ghost" href="#/calendario">${icon('calendar', 16)} Ver calendario</a>
-                <a class="btn btn-primary" href="#/contactos">${icon('phone', 16)} Consultar mi turno</a>`,
+                ${contactsEnabled() ? `<a class="btn btn-primary" href="#/contactos">${icon('phone', 16)} Consultar mi turno</a>` : ''}`,
     })}
 
     <section class="section-tight">
@@ -85,7 +85,7 @@ export default function santisimoView(root, ctx) {
                         icon: 'sun',
                         title: 'El horario de este mes aún no está publicado',
                         text: 'El equipo de la pastoral lo actualiza cada mes. Mientras tanto, puedes consultar el calendario o escribir a un coordinador.',
-                        action: '<a class="btn btn-ghost btn-sm mt-1" href="#/contactos">Ver contactos</a>',
+                        action: contactsEnabled() ? '<a class="btn btn-ghost btn-sm mt-1" href="#/contactos">Ver contactos</a>' : '',
                       })}
                     </div>`
               }

@@ -4,7 +4,7 @@
 
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { pageHead, emptyState, field, readForm, showFormError, setBusy, toast } from '../ui.js';
+import { pageHead, emptyState, field, readForm, showFormError, setBusy, toast, contactsEnabled } from '../ui.js';
 import { esc, fmtDateShort, pluralize, uid } from '../utils.js';
 
 const PRAYED_KEY = 'pf_intenciones_oradas';
@@ -36,7 +36,7 @@ export default function prayerView(root, ctx) {
       eyebrow: 'Oración',
       title: 'Oramos unos por otros',
       subtitle: 'Comparte tu intención con la comunidad o solo con el equipo de la pastoral. Cada petición es leída y acompañada con respeto.',
-      actions: `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Hablar con alguien</a>`,
+      actions: contactsEnabled() ? `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Hablar con alguien</a>` : '',
     })}
 
     <section class="section-tight">
@@ -97,7 +97,7 @@ export default function prayerView(root, ctx) {
               <div class="info-item"><span class="ico">${icon('users', 16)}</span><div><b>En comunidad</b><br>Rezamos por cada intención en nuestras reuniones.</div></div>
               <div class="info-item"><span class="ico">${icon('lock', 16)}</span><div><b>Revisión previa</b><br>El equipo revisa los envíos antes de publicarlos, para cuidar a todos.</div></div>
             </div>
-            <p class="field-hint mt-3">Si es una situación urgente, llama directamente a un coordinador desde la sección de contactos.</p>
+            <p class="field-hint mt-3">${contactsEnabled() ? 'Si es una situación urgente, llama directamente a un coordinador desde la sección de contactos.' : 'Si es una situación urgente, comunícate por los canales que la pastoral haya compartido.'}</p>
           </aside>
         </div>
       </div>

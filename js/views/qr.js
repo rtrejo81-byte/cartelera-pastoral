@@ -3,7 +3,7 @@
    ========================================================= */
 
 import { icon } from '../icons.js';
-import { pageHead, toast } from '../ui.js';
+import { pageHead, toast, contactsEnabled } from '../ui.js';
 import { esc } from '../utils.js';
 
 const TARGETS = [
@@ -56,7 +56,7 @@ export default function qrView(root) {
               <div class="info-item"><span class="ico">3</span><div><b>Compártela</b><br>También puedes enviar el QR por WhatsApp o imprimirlo.</div></div>
             </div>
 
-            <a class="btn btn-light btn-sm" href="#/contactos">${icon('phone', 15)} Ver contactos de la pastoral</a>
+            ${contactsEnabled() ? `<a class="btn btn-light btn-sm" href="#/contactos">${icon('phone', 15)} Ver contactos de la pastoral</a>` : ''}
           </aside>
         </div>
       </div>

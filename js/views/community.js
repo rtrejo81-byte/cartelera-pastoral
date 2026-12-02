@@ -5,7 +5,7 @@
 import { icon } from '../icons.js';
 import { store } from '../store.js';
 import { MONTHS } from '../config.js';
-import { pageHead, emptyState } from '../ui.js';
+import { pageHead, emptyState, contactsEnabled } from '../ui.js';
 import { birthdayCard, albumCard } from '../cards.js';
 import { esc, parseLocal, pluralize } from '../utils.js';
 
@@ -29,7 +29,7 @@ export default function communityView(root) {
         <div class="grid grid-3">
           ${featureCard('/cumpleanos', 'cake', 'Cumpleaños y aniversarios', 'Cada vida y cada historia de amor merece celebrarse.', `${birthdays.length} este mes`, 'gold')}
           ${featureCard('/galeria', 'image', 'Galería', 'Los retiros, convivencias y celebraciones que hemos vivido.', `${albums.length} álbumes`, 'clay')}
-          ${featureCard('/contactos', 'phone', 'Directorio', 'Las personas que coordinan cada área, con sus datos de contacto.', `${contacts.length} coordinadores`, 'sage')}
+          ${contactsEnabled() ? featureCard('/contactos', 'phone', 'Directorio', 'Las personas que coordinan cada área, con sus datos de contacto.', `${contacts.length} coordinadores`, 'sage') : ''}
         </div>
 
         <div class="contact-strip mt-3">

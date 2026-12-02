@@ -5,7 +5,7 @@
 import { icon } from './icons.js';
 import { store } from './store.js';
 import {
-  categoryMeta, categoryBadge, openModal, toast,
+  categoryMeta, categoryBadge, openModal, toast, contactsEnabled,
 } from './ui.js';
 import {
   esc, parseLocal, fmtTime, fmtDateLong, fmtDateMedium, fmtDateShort,
@@ -76,7 +76,7 @@ export function activityDetailHTML(a) {
         ${a.community ? `<div class="event-fact">${icon('users', 16)}<div><b>Comunidad asignada</b>${esc(a.community)}</div></div>` : ''}
         ${a.responsible ? `<div class="event-fact">${icon('user', 16)}<div><b>Responsable</b>${esc(a.responsible)}</div></div>` : ''}
         ${seats ? `<div class="event-fact">${icon('users', 16)}<div><b>Cupo</b>${esc(seats)}</div></div>` : ''}
-        ${a.contact ? `<div class="event-fact">${icon('phone', 16)}<div><b>Informes</b>${esc(a.contact)}</div></div>` : ''}
+        ${contactsEnabled() && a.contact ? `<div class="event-fact">${icon('phone', 16)}<div><b>Informes</b>${esc(a.contact)}</div></div>` : ''}
       </div>
       ${a.description ? `<p class="event-desc">${esc(a.description)}</p>` : ''}
       ${recurring ? `<div class="inline-note mt-2">${icon('repeat', 16)}<span>Esta actividad se repite: <b>${esc(recurrenceLabel(a.recurrence))}</b>. Estás viendo la fecha del ${esc(fmtDateMedium(a.starts_at))}.</span></div>` : ''}

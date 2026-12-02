@@ -4,7 +4,7 @@
 
 import { boot, store, onChange } from './store.js';
 import { currentRoute, normalizePath } from './router.js';
-import { renderHeader, renderFooter, toast, site, closeModal, openModal } from './ui.js';
+import { renderHeader, renderFooter, toast, site, closeModal, openModal, sectionEnabled } from './ui.js';
 import { icon } from './icons.js';
 import { qs, debounce, esc, parseLocal, fmtDateShort } from './utils.js';
 import { currentSeason } from './season.js';
@@ -84,6 +84,10 @@ export async function renderRoute({ scroll = true, soft = false } = {}) {
   const token = ++renderToken;
   const ctx = currentRoute();
   const base = ctx.path === '/admin' || ctx.path.startsWith('/admin/') ? '/admin' : ctx.path;
+  if (base === '/contactos' && !sectionEnabled('contactos')) {
+    location.hash = '#/';
+    return;
+  }
   const view = ROUTES[base] || notFoundView;
 
   const main = qs('#main');
@@ -286,6 +290,7 @@ function notifyRealtime(detail) {
       url = '#/recursos';
       break;
     case 'contacts':
+      if (!sectionEnabled('contactos')) return;
       title = 'Directorio actualizado';
       body = 'Se actualizaron los contactos de la pastoral.';
       url = '#/contactos';

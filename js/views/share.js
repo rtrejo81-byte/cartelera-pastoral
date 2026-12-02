@@ -5,7 +5,7 @@
 
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { pageHead, emptyState, openModal, closeModal, field, readForm, showFormError, setBusy, toast } from '../ui.js';
+import { pageHead, emptyState, openModal, closeModal, field, readForm, showFormError, setBusy, toast, contactsEnabled } from '../ui.js';
 import { esc, fmtDateShort } from '../utils.js';
 
 const HP_FIELD = 'website';
@@ -24,7 +24,7 @@ export default function shareView(root) {
       actions: ready
         ? `<button type="button" class="btn btn-primary" data-open-share>${icon('plus', 16)} Dejar un mensaje</button>
            <a class="btn btn-ghost" href="#/qr">${icon('qr', 16)} Compartir QR</a>`
-        : `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Contactar al equipo</a>`,
+        : contactsEnabled() ? `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Contactar al equipo</a>` : '',
     })}
 
     <section class="section-tight">

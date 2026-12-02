@@ -17,6 +17,11 @@ export function sectionEnabled(id) {
   return flags[id] !== false && flags[id] !== 'false';
 }
 
+/** Los contactos son públicos solo si la sección no está apagada en Ajustes. */
+export function contactsEnabled() {
+  return sectionEnabled('contactos');
+}
+
 export function navSections() {
   return SECTIONS.filter((s) => s.nav && sectionEnabled(s.id));
 }
@@ -260,7 +265,7 @@ export function renderFooter() {
   const s = site();
   const year = new Date().getFullYear();
   const nav = SECTIONS.filter((sec) => sec.id !== 'proponer' && sectionEnabled(sec.id));
-  const hasSocial = Boolean(s.instagram || s.facebook || s.whatsapp);
+  const hasSocial = Boolean(s.instagram || s.facebook || (contactsEnabled() && s.whatsapp));
 
   qs('#site-footer').innerHTML = `
     <div class="wrap">
@@ -293,8 +298,8 @@ export function renderFooter() {
         <div class="footer-col">
           <h4>Contacto</h4>
           <ul>
-            ${s.email ? `<li><a href="mailto:${esc(s.email)}">${icon('mail', 15)} ${esc(s.email)}</a></li>` : ''}
-            ${s.phone ? `<li><a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone', 15)} ${esc(s.phone)}</a></li>` : ''}
+            ${contactsEnabled() && s.email ? `<li><a href="mailto:${esc(s.email)}">${icon('mail', 15)} ${esc(s.email)}</a></li>` : ''}
+            ${contactsEnabled() && s.phone ? `<li><a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${icon('phone', 15)} ${esc(s.phone)}</a></li>` : ''}
             ${s.address ? `<li><span>${icon('map-pin', 15)} ${esc(s.address)}</span></li>` : ''}
             ${s.meetingSchedule ? `<li><span>${icon('clock', 15)} ${esc(s.meetingSchedule)}</span></li>` : ''}
           </ul>
@@ -304,7 +309,7 @@ export function renderFooter() {
                  <div class="cluster" style="margin-top:.45rem">
                    ${s.instagram ? `<a class="btn-icon" href="${esc(s.instagram)}" target="_blank" rel="noopener" aria-label="Instagram" style="width:34px;height:34px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E9F0EC">${icon('instagram', 16)}</a>` : ''}
                    ${s.facebook ? `<a class="btn-icon" href="${esc(s.facebook)}" target="_blank" rel="noopener" aria-label="Facebook" style="width:34px;height:34px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E9F0EC"><img src="assets/img/facebook.svg" alt="" width="18" height="18"></a>` : ''}
-                   ${s.whatsapp ? `<a class="btn-icon" href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:34px;height:34px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E9F0EC">${icon('whatsapp', 16)}</a>` : ''}
+                   ${contactsEnabled() && s.whatsapp ? `<a class="btn-icon" href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener" aria-label="WhatsApp" style="width:34px;height:34px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E9F0EC">${icon('whatsapp', 16)}</a>` : ''}
                  </div>`
               : ''
           }
