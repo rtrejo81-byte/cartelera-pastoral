@@ -5,7 +5,7 @@
 import { icon } from '../icons.js';
 import { store } from '../store.js';
 import { MONTHS, BIRTHDAY_KINDS, COMMUNITIES } from '../config.js';
-import { pageHead, emptyState } from '../ui.js';
+import { pageHead, emptyState, contactsEnabled } from '../ui.js';
 import { birthdayCard } from '../cards.js';
 import { esc, parseLocal, pluralize } from '../utils.js';
 
@@ -24,7 +24,7 @@ export default function birthdaysView(root) {
       eyebrow: 'Celebramos juntos',
       title: 'Cumpleaños y aniversarios',
       subtitle: 'La vida de nuestra pastoral está hecha de personas y familias. Aquí celebramos sus fechas importantes.',
-      actions: `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Contactos</a>`,
+      actions: contactsEnabled() ? `<a class="btn btn-ghost" href="#/contactos">${icon('phone', 16)} Contactos</a>` : '',
     })}
 
     <section class="section-tight">
@@ -43,7 +43,7 @@ export default function birthdaysView(root) {
                 <p class="eyebrow eyebrow-plain">${icon('heart', 14)} Un detalle</p>
                 <h3 class="card-title">Un mensaje a tiempo alegra el día</h3>
                 <p class="card-text">Si conoces a alguien de la lista, escríbele. Un saludo de parte de la pastoral hace comunidad.</p>
-                <a class="btn btn-light btn-sm mt-2" href="#/contactos">Ver coordinadores ${icon('arrow-right', 14)}</a>
+                ${contactsEnabled() ? `<a class="btn btn-light btn-sm mt-2" href="#/contactos">Ver coordinadores ${icon('arrow-right', 14)}</a>` : ''}
               </div>
             </div>
 

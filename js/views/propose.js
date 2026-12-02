@@ -5,7 +5,7 @@
 import { icon } from '../icons.js';
 import { store } from '../store.js';
 import { CATEGORIES } from '../config.js';
-import { pageHead, field, readForm, showFormError, setBusy, site } from '../ui.js';
+import { pageHead, field, readForm, showFormError, setBusy, site, contactsEnabled } from '../ui.js';
 import { esc, uid, ymd } from '../utils.js';
 
 const HP_FIELD = 'website';
@@ -34,7 +34,7 @@ export default function proposeView(root, ctx) {
                   <p class="section-sub" style="margin-inline:auto">Tu actividad quedó registrada como <b>pendiente de revisión</b>. Un coordinador la revisará y, al aprobarla, aparecerá automáticamente en el calendario de todos.</p>
                   <div class="inline-note mt-3" style="text-align:left">
                     ${icon('info', 16)}
-                    <span>Si necesitas que se publique pronto, escribe a <b>${esc(s.email)}</b> o llama a un coordinador desde la sección de contactos.</span>
+                    <span>${contactsEnabled() ? `Si necesitas que se publique pronto, escribe a <b>${esc(s.email)}</b> o llama a un coordinador desde la sección de contactos.` : 'El equipo revisará tu propuesta y se pondrá en contacto contigo si necesita más información.'}</span>
                   </div>
                   <div class="cluster" style="justify-content:center;margin-top:1.4rem">
                     <a class="btn btn-ghost" href="#/proponer">${icon('plus', 15)} Proponer otra</a>
@@ -54,10 +54,10 @@ export default function proposeView(root, ctx) {
               <div class="info-item"><span class="ico">3</span><div><b>Aparece en el calendario</b><br>Se publica y todos pueden verla, agregarla a su teléfono y compartirla.</div></div>
             </div>
             <hr>
-            <p class="field-hint" style="margin:0">¿Prefieres proponerla en persona? ${
+            ${contactsEnabled() ? `<p class="field-hint" style="margin:0">¿Prefieres proponerla en persona? ${
               s.email ? `Escríbele a ${esc(s.email)}` : 'Habla con un coordinador'
             } o visítanos. ${esc(s.meetingSchedule)}</p>
-            <a class="btn btn-light btn-sm mt-2" href="#/contactos">${icon('phone', 15)} Ver contactos</a>
+            <a class="btn btn-light btn-sm mt-2" href="#/contactos">${icon('phone', 15)} Ver contactos</a>` : ''}
           </aside>
         </div>
       </div>

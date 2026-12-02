@@ -5,7 +5,7 @@
 import { icon } from '../icons.js';
 import { store } from '../store.js';
 import { MONTHS } from '../config.js';
-import { site, emptyState } from '../ui.js';
+import { site, emptyState, contactsEnabled } from '../ui.js';
 import { esc, fmtTime, relativeLabel, truncate } from '../utils.js';
 import { activityCard, noticeCard, birthdayCard } from '../cards.js';
 import { seasonBanner, caminoBelenCard, startAdventCountdown } from '../season.js';
@@ -58,7 +58,7 @@ export default function homeView(root) {
           </div>
           <div class="hero-meta">
             <div class="hero-stat"><b>${monthCount}</b><span>Actividades este mes</span></div>
-            <div class="hero-stat"><b>${contacts.length}</b><span>Coordinadores</span></div>
+            ${contactsEnabled() ? `<div class="hero-stat"><b>${contacts.length}</b><span>Coordinadores</span></div>` : ''}
             <div class="hero-stat"><b>${store.publicList('birthdays').length}</b><span>Celebraciones del año</span></div>
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function homeView(root) {
         <div class="grid grid-3">
           ${portalCard('/galeria', 'image', 'Galería', 'Revive los retiros, convivencias y celebraciones en fotos.')}
           ${portalCard('/recursos', 'book', 'Recursos', 'Guías, fichas de inscripción y materiales para las familias.')}
-          ${portalCard('/comunidad', 'users', 'Comunidad', 'Cumpleaños, contactos y el espacio de oración en un solo lugar.')}
+          ${portalCard('/comunidad', 'users', 'Comunidad', contactsEnabled() ? 'Cumpleaños, contactos y el espacio de oración en un solo lugar.' : 'Cumpleaños y el espacio de oración en un solo lugar.')}
         </div>
       </div>
     </section>
@@ -179,7 +179,7 @@ export default function homeView(root) {
           </div>
           <div class="cluster">
             <a class="btn btn-clay btn-lg" href="#/proponer">${icon('plus', 17)} Proponer actividad</a>
-            <a class="btn btn-ghost btn-lg" href="#/contactos" style="color:#F6EFE3;border-color:rgba(246,239,227,.35)">Hablar con un coordinador</a>
+            ${contactsEnabled() ? `<a class="btn btn-ghost btn-lg" href="#/contactos" style="color:#F6EFE3;border-color:rgba(246,239,227,.35)">Hablar con un coordinador</a>` : ''}
           </div>
         </div>
       </div>

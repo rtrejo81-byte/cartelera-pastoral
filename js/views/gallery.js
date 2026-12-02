@@ -4,7 +4,7 @@
 
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { pageHead, emptyState } from '../ui.js';
+import { pageHead, emptyState, contactsEnabled } from '../ui.js';
 import { albumCard } from '../cards.js';
 import { esc, pluralize } from '../utils.js';
 
@@ -17,7 +17,7 @@ export default function galleryView(root) {
       eyebrow: 'Memoria viva',
       title: 'Galería de la pastoral',
       subtitle: 'Retiros, convivencias y celebraciones. Los momentos que nos recuerdan que caminar juntos vale la pena.',
-      actions: `<a class="btn btn-ghost" href="#/contactos">${icon('send', 16)} Compartir fotos</a>
+      actions: `${contactsEnabled() ? `<a class="btn btn-ghost" href="#/contactos">${icon('send', 16)} Compartir fotos</a>` : ''}
                 <a class="btn btn-primary" href="#/fotos">${icon('image', 16)} Fotos por comunidad</a>`,
     })}
 

@@ -5,7 +5,7 @@
 import { icon } from '../icons.js';
 import { store } from '../store.js';
 import { RESOURCE_KINDS } from '../config.js';
-import { pageHead, emptyState } from '../ui.js';
+import { pageHead, emptyState, contactsEnabled } from '../ui.js';
 import { resourceCard } from '../cards.js';
 import { esc, pluralize } from '../utils.js';
 
@@ -27,7 +27,7 @@ export default function resourcesView(root) {
       eyebrow: 'Materiales',
       title: 'Recursos para la familia',
       subtitle: 'Guías, fichas de inscripción, documentos y enlaces que acompañan el camino de nuestra pastoral.',
-      actions: `<a class="btn btn-ghost" href="#/contactos">${icon('mail', 16)} Pedir un recurso</a>`,
+      actions: contactsEnabled() ? `<a class="btn btn-ghost" href="#/contactos">${icon('mail', 16)} Pedir un recurso</a>` : '',
     })}
 
     <section class="section-tight">
