@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    Arranque de la aplicación y enrutamiento
    ========================================================= */
 
@@ -9,8 +9,9 @@ import { icon } from './icons.js';
 import { qs, debounce, esc, parseLocal, fmtDateShort } from './utils.js';
 import { currentSeason } from './season.js';
 import { openActivity, openNotice, openAlbum, openImageLightbox } from './cards.js';
+import { initSiteAudio, refreshSiteAudio } from './site-audio.js';
 
-import homeView from './views/home.js?v=16';
+import homeView from './views/home.js?v=18';
 import calendarView from './views/calendar.js';
 import noticesView from './views/notices.js';
 import shareView from './views/share.js';
@@ -123,6 +124,7 @@ export async function renderRoute({ scroll = true, soft = false } = {}) {
   renderFooter();
   updateNotifyLabel();
   refreshNovedades();
+  refreshSiteAudio();
 
   const title = TITLES[base] || TITLES[ctx.path] || 'Cartelera';
   document.title = `${title} · ${site().name}`;
@@ -653,6 +655,7 @@ async function start() {
   document.body.dataset.season = season ? season.id : '';
   if (bootScreen) bootScreen.remove();
   if (app) app.hidden = false;
+  initSiteAudio();
 
   await renderRoute({ scroll: false });
 

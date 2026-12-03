@@ -38,6 +38,8 @@ export const SITE = {
   instagram: '',
   facebook: '',
   youtube: '',
+  audio_url: '',
+  audio_until: '',
 };
 
 /** Categorías de actividades: color de texto y fondo suave */

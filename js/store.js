@@ -895,6 +895,39 @@ export async function uploadImage(file) {
   return data.publicUrl;
 }
 
+/* ---------------- Audio de la página ---------------- */
+export async function uploadAudio(file) {
+  if (!file) throw new Error('No seleccionaste ningún audio.');
+
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const allowedExt = ['mp3', 'ogg', 'wav', 'm4a', 'aac'];
+  const allowedMime = ['audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/aac'];
+  if (!allowedExt.includes(ext) && !allowedMime.includes(file.type)) {
+    throw new Error('Usa un archivo MP3, OGG, WAV o M4A.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('El audio no puede pesar más de 5 MB.');
+  }
+
+  if (state.mode === 'demo') {
+    return URL.createObjectURL(file);
+  }
+
+  const path = `audio/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  const { error } = await client.storage.from('media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type || 'audio/mpeg',
+  });
+  if (error) {
+    throw new Error(
+      'No se pudo subir la canción. Revisa que el bucket "media" exista y permita archivos de audio (ver docs/GUIA-SUPABASE.md).'
+    );
+  }
+  const { data } = client.storage.from('media').getPublicUrl(path);
+  return data.publicUrl;
+}
+
 /* ---------------- Autenticación ---------------- */
 const ROLE_LABELS = {
   admin: 'Administrador',
@@ -1067,6 +1100,7 @@ export const store = {
   incrementPrayer,
   saveSettings,
   uploadImage,
+  uploadAudio,
   storageUsage,
   refreshNow,
   birthdayCommunityReady,

@@ -373,3 +373,14 @@
 .storage-fill[data-level="warn"] { background: var(--gold-deep); }
 .storage-fill[data-level="danger"] { background: var(--clay-deep); }
 .storage-meter-foot { display: flex; justify-content: space-between; gap: 1rem; font-size: .76rem; color: var(--muted); }
+
+/* ---------------- Canción de la página ---------------- */
+.audio-current {
+  margin: .2rem 0 1rem;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sand);
+}
+.audio-current audio { display: block; width: 100%; max-width: 440px; }
+.audio-current .field-hint { margin: .55rem 0 0; }

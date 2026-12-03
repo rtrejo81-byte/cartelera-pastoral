@@ -2019,3 +2019,38 @@ body[data-season="christmas"] .hero-art .next-card {
 @media (prefers-reduced-motion: reduce) {
   .moment-card img { transition: none; }
 }
+
+/* ---------------- Canción de la página ---------------- */
+.site-audio {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 120;
+}
+.site-audio[hidden] { display: none; }
+.site-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .55rem .8rem;
+  border: 1px solid rgba(227, 196, 126, .55);
+  border-radius: 999px;
+  background: rgba(18, 51, 44, .94);
+  box-shadow: 0 12px 30px -16px rgba(18, 51, 44, .7);
+  color: #F8F2E7;
+  font: 600 .74rem/1 var(--font-ui);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.site-audio-btn:hover { background: #174C3D; }
+.site-audio-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.site-audio-btn.is-playing { color: #F2D88F; }
+.site-audio-btn svg { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .site-audio {
+    left: 1rem;
+    right: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  .site-audio-btn { padding: .5rem .68rem; font-size: .7rem; }
+}
