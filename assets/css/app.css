@@ -1997,7 +1997,22 @@ body[data-season="christmas"] .hero-art .next-card {
 .moment-overlay { display: none; }
 @media (max-width: 640px) {
   .hero-moments { margin-top: 1.2rem; padding-top: .85rem; }
-  .hero-moments-grid { gap: .35rem; }
+  .hero-moments-grid {
+    display: flex;
+    gap: .45rem;
+    padding-bottom: .35rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .hero-moments-grid::-webkit-scrollbar { display: none; }
+  .hero-moments .moment-card {
+    flex: 0 0 72%;
+    width: auto;
+    scroll-snap-align: start;
+  }
   .hero-moments-head .eyebrow { font-size: .6rem; }
   .hero-moments-head .section-link { font-size: .68rem; }
 }
