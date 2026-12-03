@@ -10,7 +10,7 @@ import {
   toast, confirmDialog, statusBadge, categoryBadge, site, setBusy, contactsEnabled,
 } from '../ui.js';
 import {
-  esc, fmtDateShort, fmtTime, fmtMonthYear, fmtClockRange, pluralize, truncate, relativeLabel, parseLocal,
+  esc, fmtDateShort, fmtTime, fmtMonthYear, fmtClockRange, pluralize, truncate, relativeLabel, parseLocal, ymd,
 } from '../utils.js';
 import { recurrenceLabel, isRecurring } from '../recurrence.js';
 
@@ -568,6 +568,10 @@ function actionsCell(name, item) {
 function settingsTab() {
   const s = site();
   const flags = store.settings?.sections || {};
+  const today = ymd(new Date());
+  const audioUntilLabel = s.audio_until
+    ? new Date(`${s.audio_until}T12:00:00-06:00`).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '';
 
   return `
     <div class="admin-head">
@@ -630,6 +634,43 @@ function settingsTab() {
         <button type="submit" class="btn btn-primary">${icon('check', 16)} Guardar cambios</button>
       </div>
     </form>
+
+    <section class="admin-card" id="audio-card">
+      <div class="admin-card-head">
+        <div>
+          <h2>Canción de la página</h2>
+          <p>Una música suave para acompañar la visita. Se activa solo cuando la persona toca el botón.</p>
+        </div>
+        <span class="badge ${s.audio_url ? 'badge-ok' : 'badge-outline'}">${s.audio_url ? 'Configurada' : 'Sin canción'}</span>
+      </div>
+
+      ${
+        s.audio_url
+          ? `<div class="audio-current">
+              <audio controls preload="metadata" src="${esc(s.audio_url)}"></audio>
+              <p class="field-hint">${audioUntilLabel ? `Disponible hasta el ${esc(audioUntilLabel)}, 11:59 p.m.` : 'Sin fecha de finalización'}</p>
+            </div>`
+          : '<p class="field-hint" style="margin-top:0">Todavía no hay una canción publicada.</p>'
+      }
+
+      <form id="audio-form" class="form-grid two" novalidate>
+        <div class="field">
+          <label class="label" for="audio_file">Archivo de audio</label>
+          <input class="input" id="audio_file" name="audio" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/x-m4a"${s.audio_url ? '' : ' required'}>
+          <span class="field-hint">MP3, OGG, WAV o M4A · máximo 5 MB.${s.audio_url ? ' Si no eliges archivo, solo se actualiza la fecha.' : ''}</span>
+        </div>
+        <div class="field">
+          <label class="label" for="audio_until">Disponible hasta <span class="req">*</span></label>
+          <input class="input" id="audio_until" name="audio_until" type="date" min="${today}" value="${esc(s.audio_until || '')}" required>
+          <span class="field-hint">La canción desaparece automáticamente al terminar ese día.</span>
+        </div>
+        <div class="form-actions" style="grid-column:1 / -1">
+          <button type="submit" class="btn btn-primary">${icon('upload', 16)} ${s.audio_url ? 'Guardar canción' : 'Subir canción'}</button>
+          ${s.audio_url ? `<button type="button" class="btn btn-ghost" data-audio-remove>${icon('trash', 16)} Quitar canción</button>` : ''}
+        </div>
+      </form>
+      <p class="field-hint" style="margin:0">La fecha es obligatoria. ${store.mode === 'demo' ? 'En modo demostración el audio solo dura mientras esta pestaña esté abierta; con Supabase queda guardado de verdad.' : 'El archivo queda guardado en el almacenamiento para reutilizarlo.'}</p>
+    </section>
 
     <section class="admin-card">
       <div class="admin-card-head">
@@ -872,12 +913,69 @@ function bindAdmin(root, tab) {
       const btn = settingsForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       try {
-        await store.saveSettings({ site: sitePatch, sections });
+        await store.saveSettings({ site: { ...site(), ...sitePatch }, sections });
         toast('Ajustes guardados.', 'ok');
       } catch (err) {
         toast(err.message || 'No se pudieron guardar los ajustes.', 'error');
       } finally {
         btn.disabled = false;
+      }
+    });
+  }
+
+  const audioForm = main.querySelector('#audio-form');
+  if (audioForm) {
+    audioForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const current = site();
+      const file = audioForm.querySelector('input[name="audio"]')?.files?.[0] || null;
+      const until = String(new FormData(audioForm).get('audio_until') || '').trim();
+
+      if (!until) {
+        toast('Indica hasta qué fecha estará disponible la canción.', 'error');
+        return;
+      }
+      if (until < ymd(new Date())) {
+        toast('La fecha de la canción debe ser hoy o posterior.', 'error');
+        return;
+      }
+      if (!file && !current.audio_url) {
+        toast('Selecciona un archivo de audio.', 'error');
+        return;
+      }
+      if (file && file.size > 5 * 1024 * 1024) {
+        toast('El audio no puede pesar más de 5 MB.', 'error');
+        return;
+      }
+
+      const btn = audioForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const url = file ? await store.uploadAudio(file) : current.audio_url;
+        await store.saveSettings({ site: { ...current, audio_url: url, audio_until: until } });
+        toast(file ? 'Canción publicada.' : 'Fecha de la canción actualizada.', 'ok');
+        renderShell(root, 'ajustes');
+      } catch (err) {
+        toast(err.message || 'No se pudo guardar la canción.', 'error', 6000);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    main.querySelector('[data-audio-remove]')?.addEventListener('click', async () => {
+      const ok = await confirmDialog({
+        title: '¿Quitar la canción?',
+        message: 'La música dejará de aparecer en la web pública. El archivo no se borra del almacenamiento.',
+        confirmLabel: 'Sí, quitar',
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        await store.saveSettings({ site: { ...site(), audio_url: '', audio_until: '' } });
+        toast('Canción quitada de la web.', 'ok');
+        renderShell(root, 'ajustes');
+      } catch (err) {
+        toast(err.message || 'No se pudo quitar la canción.', 'error');
       }
     });
   }
