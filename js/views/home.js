@@ -25,19 +25,25 @@ export default function homeView(root) {
   ).length;
 
   const albums = [...store.publicList('albums')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const photoGroups = albums
+    .map((album) => ({
+      album,
+      photos: (Array.isArray(album.photos) ? album.photos : [])
+        .map((photo, index) => ({ photo, index }))
+        .filter(({ photo }) => photo?.url),
+    }))
+    .filter((group) => group.photos.length);
+
   const moments = [];
-  const maxPerAlbum = 3;
-  for (const album of albums) {
-    const photos = Array.isArray(album.photos) ? album.photos : [];
-    let taken = 0;
-    for (let index = 0; index < photos.length && moments.length < 9 && taken < maxPerAlbum; index++) {
-      const photo = photos[index];
-      if (photo?.url) {
-        moments.push({ album, photo, index });
-        taken++;
-      }
+  for (const group of photoGroups) {
+    if (moments.length >= 3) break;
+    moments.push({ album: group.album, ...group.photos[0] });
+  }
+  for (const group of photoGroups) {
+    for (let i = 1; i < group.photos.length && moments.length < 3; i++) {
+      moments.push({ album: group.album, ...group.photos[i] });
     }
-    if (moments.length >= 9) break;
+    if (moments.length >= 3) break;
   }
 
   const nextCard = next
@@ -77,6 +83,26 @@ export default function homeView(root) {
             ${contactsEnabled() ? `<div class="hero-stat"><b>${contacts.length}</b><span>Coordinadores</span></div>` : ''}
             <div class="hero-stat"><b>${store.publicList('birthdays').length}</b><span>Celebraciones del año</span></div>
           </div>
+          ${
+            moments.length
+              ? `<div class="hero-moments">
+                  <div class="hero-moments-head">
+                    <p class="eyebrow">Momentos de la Comunidad</p>
+                    <a class="section-link" href="#/galeria">Ver galería ${icon('arrow-right', 14)}</a>
+                  </div>
+                  <div class="hero-moments-grid">
+                    ${moments
+                      .map(
+                        ({ album, photo, index }) => `<button type="button" class="moment-card" data-moment-album="${esc(album.id)}" data-moment-index="${index}" aria-label="Ver foto de ${esc(photo.caption || album.title)}">
+                          <img src="${esc(photo.url)}" alt="${esc(photo.caption || album.title)}" loading="lazy">
+                          <span class="moment-overlay"><span>${esc(photo.caption || album.title)}</span></span>
+                        </button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
         </div>
         <div class="hero-art" aria-label="Próxima actividad">
           <div class="arch" aria-hidden="true">
@@ -101,36 +127,6 @@ export default function homeView(root) {
         ${quickLink('/santisimo', 'sun', 'Santísimo', 'Adoración')}
       </div>
     </section>
-
-    ${
-      moments.length
-        ? `<section class="section-tight moments-section" aria-labelledby="moments-title">
-            <div class="wrap">
-              <div class="section-head moments-head">
-                <div>
-                  <p class="eyebrow">Momentos de la comunidad</p>
-                  <h2 class="section-title" id="moments-title">La alegría de caminar juntos</h2>
-                  <p class="section-sub">Un vistazo a lo que vivimos en nuestros encuentros, retiros y celebraciones.</p>
-                </div>
-                <a class="section-link" href="#/galeria">Ver toda la galería ${icon('arrow-right', 16)}</a>
-              </div>
-              <div class="moments-grid">
-                ${moments
-                  .map(
-                    ({ album, photo, index }) => `<button type="button" class="moment-card" data-moment-album="${esc(album.id)}" data-moment-index="${index}" aria-label="Ver foto de ${esc(photo.caption || album.title)}">
-                      <img src="${esc(photo.url)}" alt="${esc(photo.caption || album.title)}" loading="lazy">
-                      <span class="moment-overlay">
-                        <span>${esc(photo.caption || album.title)}</span>
-                        ${photo.caption && photo.caption !== album.title ? `<small>${esc(album.title)}</small>` : ''}
-                      </span>
-                    </button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-          </section>`
-        : ''
-    }
 
     <section class="section">
       <div class="wrap">
