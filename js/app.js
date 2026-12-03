@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Arranque de la aplicación y enrutamiento
    ========================================================= */
 
@@ -10,7 +10,7 @@ import { qs, debounce, esc, parseLocal, fmtDateShort } from './utils.js';
 import { currentSeason } from './season.js';
 import { openActivity, openNotice, openAlbum, openImageLightbox } from './cards.js';
 
-import homeView from './views/home.js';
+import homeView from './views/home.js?v=16';
 import calendarView from './views/calendar.js';
 import noticesView from './views/notices.js';
 import shareView from './views/share.js';

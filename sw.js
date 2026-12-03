@@ -1,9 +1,9 @@
-/* Service worker de la Pastoral Familiar.
+﻿/* Service worker de la Pastoral Familiar.
    Guarda el armazón de la web para que el icono abra rápido y
    siga funcionando sin conexión. Los datos de Supabase no se
    cachean: siempre se piden a la nube. */
 
-const VERSION = 'pf-cartelera-v15';
+const VERSION = 'pf-cartelera-v16';
 const CACHE = `pf-cache-${VERSION}`;
 const INDEX = new URL('./index.html', self.location).href;
 

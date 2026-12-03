@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    Pastoral Familiar · Estructura y componentes del sitio
    ========================================================= */
 
@@ -1952,6 +1952,8 @@ body[data-season="christmas"] .hero-art .next-card {
 }
 
 /* ---------------- Momentos de la comunidad (dentro del hero) ---------------- */
+/* Protección: ocultar el bloque antiguo si un cliente conserva HTML viejo en caché. */
+.moments-section, .moments-grid { display: none !important; }
 .hero-moments {
   margin-top: 1.55rem;
   padding-top: 1rem;
