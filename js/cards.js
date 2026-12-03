@@ -271,7 +271,7 @@ export function albumCard(album) {
     </button>`;
 }
 
-export async function openAlbum(id) {
+export async function openAlbum(id, startIndex = null) {
   const album = store.byId('albums', id);
   if (!album) return;
   await store.loadPhotoLikes();
@@ -382,6 +382,10 @@ export async function openAlbum(id) {
   el.querySelectorAll('[data-photo]').forEach((btn) => {
     btn.addEventListener('click', () => openPhoto(Number(btn.dataset.photo)));
   });
+
+  if (Number.isInteger(startIndex) && photos[startIndex]) {
+    openPhoto(startIndex);
+  }
 }
 
 /** Abre una sola imagen en grande, sin recortarla. */

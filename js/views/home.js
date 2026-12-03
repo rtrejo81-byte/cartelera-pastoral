@@ -7,7 +7,7 @@ import { store } from '../store.js';
 import { MONTHS } from '../config.js';
 import { site, emptyState, contactsEnabled } from '../ui.js';
 import { esc, fmtTime, relativeLabel, truncate } from '../utils.js';
-import { activityCard, noticeCard, birthdayCard } from '../cards.js';
+import { activityCard, noticeCard, birthdayCard, openAlbum } from '../cards.js';
 import { seasonBanner, caminoBelenCard, startAdventCountdown } from '../season.js';
 
 export default function homeView(root) {
@@ -23,6 +23,22 @@ export default function homeView(root) {
     new Date(now.getFullYear(), now.getMonth(), 1),
     new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
   ).length;
+
+  const albums = [...store.publicList('albums')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const moments = [];
+  const maxPerAlbum = 3;
+  for (const album of albums) {
+    const photos = Array.isArray(album.photos) ? album.photos : [];
+    let taken = 0;
+    for (let index = 0; index < photos.length && moments.length < 9 && taken < maxPerAlbum; index++) {
+      const photo = photos[index];
+      if (photo?.url) {
+        moments.push({ album, photo, index });
+        taken++;
+      }
+    }
+    if (moments.length >= 9) break;
+  }
 
   const nextCard = next
     ? `
@@ -85,6 +101,36 @@ export default function homeView(root) {
         ${quickLink('/santisimo', 'sun', 'Santísimo', 'Adoración')}
       </div>
     </section>
+
+    ${
+      moments.length
+        ? `<section class="section-tight moments-section" aria-labelledby="moments-title">
+            <div class="wrap">
+              <div class="section-head moments-head">
+                <div>
+                  <p class="eyebrow">Momentos de la comunidad</p>
+                  <h2 class="section-title" id="moments-title">La alegría de caminar juntos</h2>
+                  <p class="section-sub">Un vistazo a lo que vivimos en nuestros encuentros, retiros y celebraciones.</p>
+                </div>
+                <a class="section-link" href="#/galeria">Ver toda la galería ${icon('arrow-right', 16)}</a>
+              </div>
+              <div class="moments-grid">
+                ${moments
+                  .map(
+                    ({ album, photo, index }) => `<button type="button" class="moment-card" data-moment-album="${esc(album.id)}" data-moment-index="${index}" aria-label="Ver foto de ${esc(photo.caption || album.title)}">
+                      <img src="${esc(photo.url)}" alt="${esc(photo.caption || album.title)}" loading="lazy">
+                      <span class="moment-overlay">
+                        <span>${esc(photo.caption || album.title)}</span>
+                        ${photo.caption && photo.caption !== album.title ? `<small>${esc(album.title)}</small>` : ''}
+                      </span>
+                    </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>`
+        : ''
+    }
 
     <section class="section">
       <div class="wrap">
@@ -185,6 +231,12 @@ export default function homeView(root) {
       </div>
     </section>
   `;
+
+  root.querySelectorAll('[data-moment-album]').forEach((button) => {
+    button.addEventListener('click', () => {
+      openAlbum(button.dataset.momentAlbum, Number(button.dataset.momentIndex));
+    });
+  });
 
   startAdventCountdown();
 }
