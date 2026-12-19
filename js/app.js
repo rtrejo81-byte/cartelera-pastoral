@@ -8,7 +8,7 @@ import { renderHeader, renderFooter, toast, site, closeModal, openModal, section
 import { icon } from './icons.js';
 import { qs, debounce, esc, parseLocal, fmtDateShort } from './utils.js';
 import { currentSeason } from './season.js';
-import { openActivity, openNotice, openAlbum, openImageLightbox } from './cards.js';
+import { openActivity, openNotice, openAlbum, openImageLightbox, openInternalEvent } from './cards.js';
 import { initSiteAudio, refreshSiteAudio } from './site-audio.js';
 
 import homeView from './views/home.js?v=18';
@@ -196,6 +196,26 @@ async function showBrowserNotification(title, body, url = '#/') {
   }
 }
 
+function checkInternalReminders() {
+  if (!store.canEdit()) return;
+  const due = store.internalRemindersDue();
+  for (const item of due) {
+    const canNotify = 'Notification' in window && window.Notification.permission === 'granted';
+    if (!canNotify && document.visibilityState !== 'visible') continue;
+    if (canNotify) {
+      showBrowserNotification(
+        'Recordatorio de coordinadores',
+        item._when === 'Hoy' ? 'Tienes una reunión interna hoy.' : 'Tienes una reunión interna mañana.',
+        '#/calendario'
+      );
+    }
+    if (document.visibilityState === 'visible') {
+      toast(`Recordatorio: ${item._when} · ${item.title}`, 'info', 10000);
+    }
+    store.dismissInternalReminder(item.id);
+  }
+}
+
 async function enableNotifications() {
   if (!('Notification' in window) || typeof window.Notification.requestPermission !== 'function') {
     toast('Este navegador no permite notificaciones. En iPhone, agrega la web a la pantalla de inicio y ábrela desde ahí.', 'error', 8000);
@@ -312,6 +332,8 @@ function notifyRealtime(detail) {
       body = 'Cambió la comunidad asignada a una misa.';
       url = '#/calendario';
       break;
+    case 'internalEvents':
+      return;
     default:
       break;
   }
@@ -677,6 +699,11 @@ async function start() {
       openActivity(activity.dataset.activity, activity.dataset.occurrence || null);
       return;
     }
+    const internal = event.target.closest('[data-internal]');
+    if (internal) {
+      openInternalEvent(internal.dataset.internal);
+      return;
+    }
     const notice = event.target.closest('[data-notice]');
     if (notice) {
       openNotice(notice.dataset.notice);
@@ -769,6 +796,7 @@ async function start() {
     if (type === 'auth') {
       renderHeader();
       softRefresh();
+      setTimeout(checkInternalReminders, 500);
       return;
     }
     softRefresh();
@@ -779,11 +807,13 @@ async function start() {
 
   // Respaldo del tiempo real: revisa cambios cada minuto y al volver a la pestaña.
   setInterval(autoRefreshContent, 60000);
+  setInterval(checkInternalReminders, 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       autoRefreshContent();
       checkAppVersion();
       refreshNovedades();
+      checkInternalReminders();
     }
   });
   window.addEventListener('online', autoRefreshContent);
@@ -795,6 +825,7 @@ async function start() {
 
   // Si acaban de instalar la app, ofrecer las notificaciones de una vez.
   setTimeout(() => maybeShowNotificationOnboarding(), 1600);
+  checkInternalReminders();
 
   if (store.mode === 'demo') {
     console.info('%cPastoral Familiar · modo demo local', 'color:#C0643C;font-weight:bold');

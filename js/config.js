@@ -89,6 +89,7 @@ export const ADMIN_TABS = [
   { id: 'cumpleanos', label: 'Cumpleaños', icon: 'cake' },
   { id: 'santisimo', label: 'Santísimo', icon: 'sun' },
   { id: 'servicios', label: 'Servicios', icon: 'users' },
+  { id: 'reuniones', label: 'Reuniones internas', icon: 'lock' },
   { id: 'recursos', label: 'Recursos', icon: 'book' },
   { id: 'galeria', label: 'Galería', icon: 'image' },
   { id: 'contactos', label: 'Contactos', icon: 'phone' },
