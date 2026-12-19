@@ -105,7 +105,9 @@ export function openActivity(id, occurrenceStart = null) {
   if (!base) return;
   let a = occurrenceStart ? withOccurrence(base, occurrenceStart) : base;
   const assignedCommunity = store.serviceCommunityFor(base, a.starts_at);
-  if (assignedCommunity) a = { ...a, community: assignedCommunity };
+  const recurringMass = base.category === 'misa' && (base.recurrence === 'weekly' || base.recurrence === 'monthly_first_sunday');
+  if (recurringMass) a = { ...a, community: assignedCommunity || '' };
+  else if (assignedCommunity) a = { ...a, community: assignedCommunity };
   const start = parseLocal(a.starts_at);
   const past = start && isPast(a.starts_at);
   const shareText = `${a.title} · ${fmtDateLong(a.starts_at)} · ${a.location || ''}`.trim();
@@ -386,6 +388,33 @@ export async function openAlbum(id, startIndex = null) {
   if (Number.isInteger(startIndex) && photos[startIndex]) {
     openPhoto(startIndex);
   }
+}
+
+/** Detalle de una reunión interna: solo para coordinadores autenticados. */
+export function openInternalEvent(id) {
+  if (!store.canEdit()) return;
+  const a = store.internalEventById(id);
+  if (!a) return;
+  const start = parseLocal(a.starts_at);
+  if (!start) return;
+  const { el } = openModal({
+    title: a.title,
+    subtitle: `Reunión interna · Solo coordinadores`,
+    wide: false,
+    body: `<div class="event-detail">
+      <div class="event-kicker"><span class="badge badge-gold">${icon('lock', 12)} Solo coordinadores</span></div>
+      <h2>${esc(a.title)}</h2>
+      <div class="event-facts">
+        <div class="event-fact">${icon('calendar', 16)}<div><b>Fecha</b>${esc(fmtDateLong(a.starts_at))}</div></div>
+        <div class="event-fact">${icon('clock', 16)}<div><b>Hora</b>${esc(fmtTime(a.starts_at))}${a.ends_at ? ` – ${esc(fmtTime(a.ends_at))}` : ''}</div></div>
+        ${a.location ? `<div class="event-fact">${icon('map-pin', 16)}<div><b>Lugar</b>${esc(a.location)}</div></div>` : ''}
+        <div class="event-fact">${icon('bell', 16)}<div><b>Recordatorio</b>${a.reminder === false ? 'No configurado' : 'Sí, un día antes a las 8:00 a.m.'}</div></div>
+      </div>
+      ${a.description ? `<p class="event-desc">${esc(a.description)}</p>` : ''}
+    </div>`,
+    footer: `<button type="button" class="btn btn-ghost" data-close>Cerrar</button>`,
+  });
+  return el;
 }
 
 /** Abre una sola imagen en grande, sin recortarla. */

@@ -367,3 +367,14 @@
   .agenda-item { padding: .8rem .9rem; gap: .6rem; }
   .agenda-time { width: 52px; font-size: .72rem; }
 }
+
+/* Reuniones internas: visibles solo con sesión de coordinador. */
+.cal-event.is-internal { border-left: 2px solid var(--gold); }
+.cal-event.is-internal .n svg,
+.agenda-main h3 svg { vertical-align: -2px; }
+.agenda-item.is-internal h3 { color: var(--ink); }
+@media print {
+  .cal-event.is-internal,
+  .agenda-item.is-internal,
+  .day-item.is-internal { display: none !important; }
+}

@@ -27,6 +27,7 @@ const TABLE = {
   prayers: 'prayer_requests',
   holyHours: 'holy_hours',
   serviceAssignments: 'service_assignments',
+  internalEvents: 'internal_events',
   shares: 'shares',
 };
 
@@ -49,6 +50,7 @@ const state = {
   sharesReady: true,
   birthdayCommunityReady: true,
   photoLikesReady: false,
+  internalEventsReady: true,
   photoLikes: {},
   user: null,
   profile: null,
@@ -62,6 +64,7 @@ const state = {
     prayers: [],
     holyHours: [],
     serviceAssignments: [],
+    internalEvents: [],
     shares: [],
   },
   settings: {},
@@ -122,6 +125,7 @@ function persistDemo() {
       prayers: state.data.prayers,
       holyHours: state.data.holyHours,
       serviceAssignments: state.data.serviceAssignments,
+      internalEvents: state.data.internalEvents,
       shares: state.data.shares,
       settings: state.settings,
     };
@@ -378,6 +382,7 @@ async function initCloud() {
     if (event === 'SIGNED_OUT') {
       state.user = null;
       state.profile = null;
+      state.data.internalEvents = [];
     } else if (session?.user) {
       state.user = { id: session.user.id, email: session.user.email };
       await loadProfile();
@@ -454,11 +459,25 @@ async function fetchSettings() {
   return out;
 }
 
+async function fetchInternalEvents() {
+  try {
+    const rows = await fetchTable('internalEvents');
+    state.internalEventsReady = true;
+    return rows;
+  } catch (err) {
+    if (err.code === '42P01' || err.code === 'PGRST205' || /schema cache|does not exist/i.test(err.message)) {
+      state.internalEventsReady = false;
+      return [];
+    }
+    throw err;
+  }
+}
+
 async function refresh({ emitChange = true } = {}) {
   if (state.mode !== 'cloud' || !client) return;
   state.loading = true;
   try {
-    const [activities, notices, birthdays, resources, contacts, albums, prayers, holyHours, serviceAssignments, shares, settings] = await Promise.all([
+    const [activities, notices, birthdays, resources, contacts, albums, prayers, holyHours, serviceAssignments, internalEvents, shares, settings] = await Promise.all([
       fetchTable('activities'),
       fetchTable('notices'),
       fetchTable('birthdays'),
@@ -468,10 +487,11 @@ async function refresh({ emitChange = true } = {}) {
       fetchTable('prayers'),
       fetchTable('holyHours'),
       fetchTable('serviceAssignments'),
+      fetchInternalEvents(),
       fetchShares(),
       fetchSettings(),
     ]);
-    state.data = { activities, notices, birthdays, resources, contacts, albums, prayers, holyHours, serviceAssignments, shares };
+    state.data = { activities, notices, birthdays, resources, contacts, albums, prayers, holyHours, serviceAssignments, internalEvents, shares };
     state.settings = settings || {};
     if (emitChange) emit('change', { source: 'cloud' });
   } catch (err) {
@@ -576,6 +596,8 @@ export function publicList(name) {
       return [...list]
         .filter((i) => !i.status || i.status === 'approved')
         .sort((a, b) => (parseLocal(b.created_at)?.getTime() || 0) - (parseLocal(a.created_at)?.getTime() || 0));
+    case 'internalEvents':
+      return [];
     default:
       return [...list];
   }
@@ -695,10 +717,80 @@ export function activitiesInRange(start, end) {
     const date = parseLocal(a.starts_at);
     if (!date) return a;
     const community = (kind === 'viernes' ? fridays : sundays).get(ymd(date));
-    return community ? { ...a, community } : a;
+    return { ...a, community: community || '' };
   });
 
   return sortActivities(withCommunity);
+}
+
+/* ---------------- Reuniones internas (solo coordinadores) ---------------- */
+export function internalEventsReady() {
+  return state.mode !== 'cloud' || state.internalEventsReady;
+}
+
+export function internalEventsInRange(start, end) {
+  if (!canEdit() || !internalEventsReady()) return [];
+  const expanded = all('internalEvents').flatMap((item) => expandActivity(item, start, end));
+  return sortActivities(expanded.map((item) => ({ ...item, _internal: true, category: 'reunion' })));
+}
+
+export function internalEventsOn(date) {
+  const iso = date instanceof Date ? date : parseLocal(date);
+  if (!iso) return [];
+  const start = new Date(iso.getFullYear(), iso.getMonth(), iso.getDate(), 0, 0, 0);
+  const end = new Date(iso.getFullYear(), iso.getMonth(), iso.getDate(), 23, 59, 59);
+  return internalEventsInRange(start, end);
+}
+
+export function internalEventById(id) {
+  if (!canEdit()) return null;
+  const event = all('internalEvents').find((item) => item.id === id);
+  return event ? { ...event, _internal: true, category: 'reunion' } : null;
+}
+
+const INTERNAL_REMINDERS_KEY = 'pf_recordatorios_internos_v1';
+
+function reminderStoreKey() {
+  return `${INTERNAL_REMINDERS_KEY}_${state.profile?.id || 'demo'}`;
+}
+
+function readDismissedReminders() {
+  try {
+    const value = JSON.parse(localStorage.getItem(reminderStoreKey()) || '[]');
+    return new Set(Array.isArray(value) ? value : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function internalRemindersDue(now = new Date()) {
+  if (!canEdit() || !internalEventsReady()) return [];
+  const dismissed = readDismissedReminders();
+  return all('internalEvents')
+    .map((event) => {
+      const start = parseLocal(event.starts_at);
+      if (!start || event.reminder === false) return null;
+      const reminderAt = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1, 8, 0, 0);
+      if (now.getTime() < reminderAt.getTime() || now.getTime() >= start.getTime()) return null;
+      const key = `${event.id}:${ymd(start)}`;
+      if (dismissed.has(key)) return null;
+      const sameDay = now.getFullYear() === start.getFullYear() && now.getMonth() === start.getMonth() && now.getDate() === start.getDate();
+      return { ...event, _internal: true, _category: 'reunion', _reminderKey: key, _when: sameDay ? 'Hoy' : 'Mañana' };
+    })
+    .filter(Boolean);
+}
+
+export function dismissInternalReminder(id) {
+  const event = all('internalEvents').find((item) => item.id === id);
+  const start = event && parseLocal(event.starts_at);
+  if (!event || !start) return;
+  const seen = readDismissedReminders();
+  seen.add(`${event.id}:${ymd(start)}`);
+  try {
+    localStorage.setItem(reminderStoreKey(), JSON.stringify([...seen].slice(-100)));
+  } catch {
+    /* si el navegador no permite almacenamiento, se volverá a mostrar */
+  }
 }
 
 /** Horarios del Santísimo de un mes ("YYYY-MM"). */
@@ -1027,6 +1119,7 @@ export async function signOut() {
   if (state.mode === 'demo') {
     state.user = null;
     state.profile = null;
+    state.data.internalEvents = [];
     sessionStorage.removeItem(SS_KEY);
     emit('auth');
     return;
@@ -1034,6 +1127,7 @@ export async function signOut() {
   await client.auth.signOut();
   state.user = null;
   state.profile = null;
+  state.data.internalEvents = [];
   emit('auth');
 }
 
@@ -1087,6 +1181,12 @@ export const store = {
   upcomingUnique,
   activitiesOn,
   activitiesInRange,
+  internalEventsReady,
+  internalEventsInRange,
+  internalEventsOn,
+  internalEventById,
+  internalRemindersDue,
+  dismissInternalReminder,
   birthdaysInMonth,
   holyHoursFor,
   assignmentsForRange,

@@ -4,7 +4,7 @@
 
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { ADMIN_TABS, SECTIONS, SUPABASE, BIRTHDAY_KINDS, PRIORITIES } from '../config.js';
+import { ADMIN_TABS, SECTIONS, SUPABASE, BIRTHDAY_KINDS, PRIORITIES, COMMUNITIES } from '../config.js';
 import { openRecordForm } from './admin-forms.js';
 import {
   toast, confirmDialog, statusBadge, categoryBadge, site, setBusy, contactsEnabled,
@@ -12,7 +12,9 @@ import {
 import {
   esc, fmtDateShort, fmtTime, fmtMonthYear, fmtClockRange, pluralize, truncate, relativeLabel, parseLocal, ymd,
 } from '../utils.js';
-import { recurrenceLabel, isRecurring } from '../recurrence.js';
+import { recurrenceLabel, isRecurring, firstSundayDay } from '../recurrence.js';
+
+let massPlannerMonth = '';
 
 export default function adminView(root, ctx) {
   if (!store.isAuthenticated()) {
@@ -184,6 +186,8 @@ function renderTab(tab) {
       return tableTab('holyHours');
     case 'servicios':
       return tableTab('serviceAssignments');
+    case 'reuniones':
+      return store.internalEventsReady() ? tableTab('internalEvents') : internalEventsUnavailable();
     case 'galeria':
       return tableTab('albums');
     default:
@@ -485,6 +489,20 @@ const TABLE_DEFS = {
           (a.sort ?? 0) - (b.sort ?? 0)
       ),
   },
+  internalEvents: {
+    label: 'Reuniones internas',
+    intro: 'Solo las ve un coordinador con sesión iniciada. No se exportan ni se imprimen.',
+    icon: 'lock',
+    newLabel: 'Nueva reunión',
+    head: ['Fecha', 'Hora', 'Reunión', 'Recordatorio', ''],
+    rows: (e) => [
+      { html: `<span class="strong">${esc(fmtDateShort(e.starts_at))}</span>`, cls: 'strong' },
+      { html: `${esc(fmtTime(e.starts_at))}${e.ends_at ? ` – ${esc(fmtTime(e.ends_at))}` : ''}` },
+      { html: esc(e.title) },
+      { html: e.reminder === false ? 'No' : 'Sí, un día antes' },
+    ],
+    sort: (list) => [...list].sort((a, b) => String(a.starts_at || '').localeCompare(String(b.starts_at || ''))),
+  },
   serviceAssignments: {
     label: 'Servicios',
     intro: 'Comunidad que sirve en cada misa de viernes y en la misa parroquial del primer domingo.',
@@ -510,6 +528,7 @@ function tableTab(name) {
   const def = TABLE_DEFS[name];
   const list = def.sort(store.every(name));
   const pending = list.filter((i) => i.status === 'pending').length;
+  const planner = name === 'serviceAssignments' ? massPlannerHTML() : '';
 
   return `
     <div class="admin-head">
@@ -522,6 +541,8 @@ function tableTab(name) {
         <button type="button" class="btn btn-primary" data-new="${name}">${icon('plus', 16)} ${esc(def.newLabel)}</button>
       </div>
     </div>
+
+    ${planner}
 
     <section class="admin-card">
       ${
@@ -552,6 +573,84 @@ function tableTab(name) {
     </section>`;
 }
 
+function massPlannerHTML() {
+  const defaultMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+  const monthKey = /^\d{4}-\d{2}$/.test(massPlannerMonth) ? massPlannerMonth : defaultMonth;
+  massPlannerMonth = monthKey;
+  const [year, monthNumber] = monthKey.split('-').map(Number);
+  const monthIndex = monthNumber - 1;
+  const allAssignments = store.all('serviceAssignments');
+  const fridayMass = store.all('activities').find((a) => a.category === 'misa' && a.recurrence === 'weekly');
+  const sundayMass = store.all('activities').find((a) => a.category === 'misa' && a.recurrence === 'monthly_first_sunday');
+  const fridayTime = fridayMass ? fmtTime(fridayMass.starts_at) : '6:00 p. m.';
+  const sundayTime = sundayMass ? fmtTime(sundayMass.starts_at) : '5:00 p. m.';
+  const rows = [];
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, monthIndex, day);
+    if (date.getDay() === 5) rows.push({ date: ymd(date), kind: 'viernes', time: fridayTime, label: 'Viernes · Misa de comunidad' });
+  }
+  const firstSunday = new Date(year, monthIndex, firstSundayDay(year, monthIndex));
+  if (firstSunday.getMonth() === monthIndex) {
+    rows.push({ date: ymd(firstSunday), kind: 'domingo', time: sundayTime, label: 'Primer domingo · Misa Pastoral Familiar' });
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date));
+
+  const rowHTML = rows
+    .map((row) => {
+      const existing = allAssignments.find(
+        (item) => item.kind === row.kind && String(item.date).slice(0, 10) === row.date
+      );
+      const value = existing?.community || '';
+      return `<tr data-mass-row data-date="${esc(row.date)}" data-kind="${esc(row.kind)}" data-existing-id="${esc(existing?.id || '')}">
+        <td><span class="strong">${esc(fmtDateShort(row.date))}</span></td>
+        <td>${esc(row.label)}<br><span class="field-hint">${esc(row.time)}</span></td>
+        <td>
+          <select class="input" data-mass-community aria-label="Comunidad para ${esc(row.label)} del ${esc(row.date)}">
+            <option value="">Sin asignar</option>
+            ${COMMUNITIES.map((c) => `<option value="${esc(c.value)}"${value === c.value ? ' selected' : ''}>${esc(c.value)}</option>`).join('')}
+          </select>
+        </td>
+      </tr>`;
+    })
+    .join('');
+
+  return `<section class="admin-card mass-planner">
+    <div class="admin-card-head">
+      <div>
+        <h2>Programación mensual de misas</h2>
+        <p>Elige la comunidad para cada viernes y para el primer domingo. Se guarda en las mismas asignaciones que ya usa el calendario.</p>
+      </div>
+      <input class="input mass-month" id="mass-planner-month" type="month" value="${esc(monthKey)}" aria-label="Mes de la programación de misas">
+    </div>
+    <form id="mass-planner-form" novalidate>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Fecha</th><th>Misa</th><th>Comunidad asignada</th></tr></thead>
+          <tbody>${rowHTML}</tbody>
+        </table>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">${icon('check', 16)} Guardar programación del mes</button>
+      </div>
+    </form>
+  </section>`;
+}
+
+function internalEventsUnavailable() {
+  return `<div class="admin-head">
+    <div>
+      <h1>Reuniones internas</h1>
+      <p>Solo visibles para coordinadores con sesión iniciada.</p>
+    </div>
+  </div>
+  <div class="inline-note">
+    ${icon('info', 18)}
+    <div><b>Falta habilitar la tabla en Supabase.</b><br>Ejecuta <code>supabase/add-internal-events.sql</code> en el SQL Editor. La web pública sigue funcionando normalmente mientras tanto.</div>
+  </div>`;
+}
+
 function actionsCell(name, item) {
   const pending = item.status === 'pending';
   return `<td>
@@ -565,6 +664,55 @@ function actionsCell(name, item) {
 }
 
 /* ---------------- Ajustes ---------------- */
+function bindMassPlanner(root, main) {
+  const monthInput = main.querySelector('#mass-planner-month');
+  monthInput?.addEventListener('change', () => {
+    if (!monthInput.value) return;
+    massPlannerMonth = monthInput.value;
+    renderShell(root, 'servicios');
+  });
+
+  const form = main.querySelector('#mass-planner-form');
+  if (!form) return;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      let changed = 0;
+      for (const row of form.querySelectorAll('[data-mass-row]')) {
+        const date = row.dataset.date;
+        const kind = row.dataset.kind;
+        const existingId = row.dataset.existingId;
+        const community = row.querySelector('[data-mass-community]')?.value || '';
+
+        if (!community) {
+          if (existingId) {
+            await store.remove('serviceAssignments', existingId);
+            changed++;
+          }
+          continue;
+        }
+        if (existingId) {
+          const existing = store.byId('serviceAssignments', existingId);
+          if (existing && existing.community !== community) {
+            await store.update('serviceAssignments', existingId, { community });
+            changed++;
+          }
+        } else {
+          await store.create('serviceAssignments', { date, kind, community, notes: '' });
+          changed++;
+        }
+      }
+      toast(changed ? 'Programación de misas guardada.' : 'No había cambios por guardar.', changed ? 'ok' : 'info');
+      renderShell(root, 'servicios');
+    } catch (err) {
+      toast(err.message || 'No se pudo guardar la programación.', 'error', 6000);
+      btn.disabled = false;
+    }
+  });
+}
+
 function settingsTab() {
   const s = site();
   const flags = store.settings?.sections || {};
@@ -829,6 +977,8 @@ function paintStorage(main) {
 function bindAdmin(root, tab) {
   const main = root.querySelector('#admin-main');
   if (!main) return;
+
+  bindMassPlanner(root, main);
 
   main.addEventListener('click', async (event) => {
     const newBtn = event.target.closest('[data-new]');

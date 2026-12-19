@@ -590,6 +590,7 @@ export function buildSeed() {
     prayers,
     holyHours,
     serviceAssignments,
+    internalEvents: [],
     shares: [],
     settings: {},
   };

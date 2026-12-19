@@ -165,6 +165,20 @@ export const FORMS = {
     defaults: { sort: 0, community: COMMUNITIES[0].value },
   },
 
+  internalEvents: {
+    label: 'Reunión interna',
+    wide: true,
+    fields: [
+      { name: 'title', label: 'Título de la reunión', type: 'text', required: true, full: true },
+      { name: 'starts_at', label: 'Fecha y hora de inicio', type: 'datetime-local', required: true },
+      { name: 'ends_at', label: 'Fecha y hora de fin', type: 'datetime-local' },
+      { name: 'location', label: 'Lugar', type: 'text' },
+      { name: 'reminder', label: 'Recordarme un día antes (8:00 a.m.)', type: 'checkbox' },
+      { name: 'description', label: 'Descripción o notas internas', type: 'textarea', full: true },
+    ],
+    defaults: { reminder: true, location: '', description: '' },
+  },
+
   serviceAssignments: {
     label: 'Servicio asignado',
     fields: [
@@ -330,6 +344,10 @@ export function openRecordForm(name, record = null, { onSaved, defaults = null }
     }
     if (name === 'activities' && data.starts_at && data.ends_at && data.ends_at < data.starts_at) {
       showFormError(form, 'La actividad no puede terminar antes de comenzar.');
+      return;
+    }
+    if (name === 'internalEvents' && data.starts_at && data.ends_at && data.ends_at < data.starts_at) {
+      showFormError(form, 'La reunión no puede terminar antes de comenzar.');
       return;
     }
 

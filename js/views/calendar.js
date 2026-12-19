@@ -11,7 +11,7 @@ import {
   endOfMonth, addMonths, sameDay, today, ymd, buildICS, downloadFile,
   pluralize,
 } from '../utils.js';
-import { openActivity, zoomableImage } from '../cards.js';
+import { openActivity, zoomableImage, openInternalEvent } from '../cards.js';
 import { openRecordForm } from './admin-forms.js';
 
 function monthFromParam(value) {
@@ -53,7 +53,8 @@ export default function calendarView(root, ctx) {
 
   const monthBase = () => {
     const [start, end] = monthRange();
-    return store.activitiesInRange(start, end).filter(
+    const events = [...store.activitiesInRange(start, end), ...store.internalEventsInRange(start, end)];
+    return events.filter(
       (a) => state.community === 'all' || a.community === state.community
     );
   };
@@ -171,8 +172,9 @@ export default function calendarView(root, ctx) {
                 ${visible
                   .map((a) => {
                     const cat = categoryMeta(a.category);
-                    return `<button type="button" class="cal-event" data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}" title="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" aria-label="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" style="--ev-bg:${cat.bg};--ev-fg:${cat.color}">
-                      <span class="n">${esc(a.title)}</span>
+                    const internal = Boolean(a._internal);
+                    return `<button type="button" class="cal-event${internal ? ' is-internal' : ''}" ${internal ? `data-internal="${esc(a.id)}"` : `data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}"`} title="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" aria-label="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" style="--ev-bg:${cat.bg};--ev-fg:${cat.color}">
+                      <span class="n">${internal ? `${icon('lock', 10)} ` : ''}${esc(a.title)}</span>
                     </button>`;
                   })
                   .join('')}
@@ -209,11 +211,12 @@ export default function calendarView(root, ctx) {
           .get(key)
           .map((a) => {
             const cat = categoryMeta(a.category);
-            return `<button type="button" class="agenda-item" data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}" style="--ev-dot:${cat.color}">
+            const internal = Boolean(a._internal);
+            return `<button type="button" class="agenda-item${internal ? ' is-internal' : ''}" ${internal ? `data-internal="${esc(a.id)}"` : `data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}"`} style="--ev-dot:${cat.color}">
               <span class="agenda-time">${esc(compactTime(a.starts_at))}</span>
               <span class="agenda-main">
-                <h3>${esc(a.title)}</h3>
-                <p>${esc(cat.label)}${a.location ? ' · ' + esc(a.location) : ''}${a.responsible ? ' · ' + esc(a.responsible) : ''}</p>
+                <h3>${internal ? `${icon('lock', 13)} ` : ''}${esc(a.title)}</h3>
+                <p>${internal ? 'Solo coordinadores' : esc(cat.label)}${a.location ? ' · ' + esc(a.location) : ''}${a.responsible ? ' · ' + esc(a.responsible) : ''}</p>
               </span>
               <span style="align-self:center;color:var(--muted)">${icon('chevron-right', 16)}</span>
             </button>`;
@@ -226,7 +229,7 @@ export default function calendarView(root, ctx) {
 
   function openDay(key) {
     const day = parseLocal(key);
-    const events = store.activitiesOn(day).filter(
+    const events = [...store.activitiesOn(day), ...store.internalEventsOn(day)].filter(
       (a) =>
         state.cats.has(a.category || 'familiar') &&
         (state.community === 'all' || a.community === state.community)
@@ -235,9 +238,10 @@ export default function calendarView(root, ctx) {
       ? `<div class="day-list">${events
           .map((a) => {
             const cat = categoryMeta(a.category);
-            return `<div class="day-item" style="--ev-dot:${cat.color}">
+            const internal = Boolean(a._internal);
+            return `<div class="day-item${internal ? ' is-internal' : ''}" style="--ev-dot:${cat.color}">
               <div class="cluster" style="margin-bottom:.3rem">
-                ${categoryBadge(a.category)}
+                ${internal ? `<span class="badge badge-gold">${icon('lock', 12)} Solo coordinadores</span>` : categoryBadge(a.category)}
                 <span class="badge badge-outline">${esc(fmtTime(a.starts_at))}${a.ends_at ? ' – ' + esc(fmtTime(a.ends_at)) : ''}</span>
               </div>
               <h3>${esc(a.title)}</h3>
@@ -249,8 +253,10 @@ export default function calendarView(root, ctx) {
                 ${a.responsible ? `<span>${icon('user', 13)} ${esc(a.responsible)}</span>` : ''}
               </div>
               <div class="actions">
-                <button type="button" class="btn btn-light btn-sm" data-day-activity="${esc(a.id)}" data-day-occurrence="${esc(a.starts_at)}">Ver detalle ${icon('arrow-right', 14)}</button>
-                <a class="btn btn-quiet btn-sm" href="${googleLink(a)}" target="_blank" rel="noopener">${icon('calendar', 14)} Añadir</a>
+                ${internal
+                  ? `<button type="button" class="btn btn-light btn-sm" data-day-internal="${esc(a.id)}">Ver detalle ${icon('arrow-right', 14)}</button>`
+                  : `<button type="button" class="btn btn-light btn-sm" data-day-activity="${esc(a.id)}" data-day-occurrence="${esc(a.starts_at)}">Ver detalle ${icon('arrow-right', 14)}</button>
+                     <a class="btn btn-quiet btn-sm" href="${googleLink(a)}" target="_blank" rel="noopener">${icon('calendar', 14)} Añadir</a>`}
               </div>
             </div>`;
           })
@@ -275,6 +281,13 @@ export default function calendarView(root, ctx) {
         const occurrence = btn.dataset.dayOccurrence || null;
         closeModal();
         setTimeout(() => openActivity(id, occurrence), 160);
+      });
+    });
+
+    el.querySelectorAll('[data-day-internal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeModal();
+        setTimeout(() => openInternalEvent(btn.dataset.dayInternal), 160);
       });
     });
 
@@ -362,14 +375,14 @@ export default function calendarView(root, ctx) {
     });
     root.querySelectorAll('.cal-day').forEach((cell) => {
       cell.addEventListener('click', (e) => {
-        if (e.target.closest('[data-activity], [data-day-open]')) return;
+        if (e.target.closest('[data-activity], [data-internal], [data-day-open]')) return;
         openDay(cell.dataset.day);
       });
     });
     root.querySelector('[data-export]')?.addEventListener('click', () => {
-      const list = monthActivities();
+      const list = monthActivities().filter((a) => !a._internal);
       if (!list.length) {
-        toast('No hay actividades para exportar en este mes.', 'error');
+        toast('No hay actividades públicas para exportar en este mes.', 'error');
         return;
       }
       downloadFile(`pastoral-familiar-${ymd(state.cursor).slice(0, 7)}.ics`, buildICS(list, site().name));

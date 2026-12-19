@@ -384,3 +384,8 @@
 }
 .audio-current audio { display: block; width: 100%; max-width: 440px; }
 .audio-current .field-hint { margin: .55rem 0 0; }
+
+/* Programación mensual de misas */
+.mass-planner .admin-card-head { align-items: flex-end; flex-wrap: wrap; gap: .8rem; }
+.mass-month { width: auto; min-width: 165px; }
+.mass-planner .form-actions { margin-top: .8rem; }
