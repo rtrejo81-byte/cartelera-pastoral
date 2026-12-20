@@ -173,7 +173,7 @@ export default function calendarView(root, ctx) {
                   .map((a) => {
                     const cat = categoryMeta(a.category);
                     const internal = Boolean(a._internal);
-                    return `<button type="button" class="cal-event${internal ? ' is-internal' : ''}" ${internal ? `data-internal="${esc(a.id)}"` : `data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}"`} title="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" aria-label="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}" style="--ev-bg:${cat.bg};--ev-fg:${cat.color}">
+                    return `<button type="button" class="cal-event${internal ? ' is-internal' : ''}" ${internal ? `data-internal="${esc(a.id)}"` : `data-activity="${esc(a.id)}" data-occurrence="${esc(a.starts_at)}"`} title="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}${a.community ? ` · ${esc(a.community)}` : ''}" aria-label="${esc(a.title)} · ${esc(fmtTime(a.starts_at))}${a.community ? ` · ${esc(a.community)}` : ''}" style="--ev-bg:${cat.bg};--ev-fg:${cat.color}">
                       <span class="n">${internal ? `${icon('lock', 10)} ` : ''}${esc(a.title)}</span>
                     </button>`;
                   })
@@ -216,7 +216,7 @@ export default function calendarView(root, ctx) {
               <span class="agenda-time">${esc(compactTime(a.starts_at))}</span>
               <span class="agenda-main">
                 <h3>${internal ? `${icon('lock', 13)} ` : ''}${esc(a.title)}</h3>
-                <p>${internal ? 'Solo coordinadores' : esc(cat.label)}${a.location ? ' · ' + esc(a.location) : ''}${a.responsible ? ' · ' + esc(a.responsible) : ''}</p>
+                <p>${internal ? 'Solo coordinadores' : esc(cat.label)}${a.community ? ' · ' + esc(a.community) : ''}${a.location ? ' · ' + esc(a.location) : ''}${a.responsible ? ' · ' + esc(a.responsible) : ''}</p>
               </span>
               <span style="align-self:center;color:var(--muted)">${icon('chevron-right', 16)}</span>
             </button>`;
