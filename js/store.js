@@ -460,16 +460,21 @@ async function fetchSettings() {
 }
 
 async function fetchInternalEvents() {
+  // El público nunca debe consultar la tabla privada: RLS la niega y
+  // además no tiene por qué conocer su existencia. Solo un editor
+  // autenticado la solicita. Un fallo aquí nunca bloquea datos públicos.
+  if (!canEdit()) {
+    state.internalEventsReady = true;
+    return [];
+  }
   try {
     const rows = await fetchTable('internalEvents');
     state.internalEventsReady = true;
     return rows;
   } catch (err) {
-    if (err.code === '42P01' || err.code === 'PGRST205' || /schema cache|does not exist/i.test(err.message)) {
-      state.internalEventsReady = false;
-      return [];
-    }
-    throw err;
+    state.internalEventsReady = false;
+    console.warn('[store] reuniones internas no disponibles', err?.message || err);
+    return [];
   }
 }
 
